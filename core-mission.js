@@ -339,8 +339,10 @@ class MissionController {
   beginSurfaceExit(options={}){
  if(!objectiveAdvanceAllowed())return;
  const forestScene=options.scene==='forest'&&forest?.active,cityScene=options.scene==='city'&&jackalDelivery?.active,osdScene=options.scene==='osd'&&bunkerRaid?.active,dunesScene=options.scene==='dunes'&&groundAssault?.active;
- const keepScene=forestScene||cityScene||osdScene||dunesScene;
- this.surfaceExitScene=forestScene?'forest':(cityScene?'city':(osdScene?'osd':'surface'));
+ // v3030: a field job lifts straight off the plains it was flown on.
+ const plainsScene=options.scene==='plains'&&surfaceDestination?.active;
+ const keepScene=forestScene||cityScene||osdScene||dunesScene||plainsScene;
+ this.surfaceExitScene=forestScene?'forest':(cityScene?'city':(osdScene?'osd':(plainsScene?'plains':'surface')));
  this.surfaceExitContinueMission=!!options.continueMission;
  this.surfaceExitStartX=keepScene?shipX:tunnelOriginX;this.surfaceExitStartY=keepScene?shipY:-1.6;
  this.surfaceExitStartYaw=keepScene?viewYaw:0;this.surfaceExitStartPitch=keepScene?viewPitch:0;this.surfaceExitTargetX=this.surfaceExitStartX;

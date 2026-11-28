@@ -82,7 +82,24 @@ globalThis.AgentXVoiceRequests={
   scavengersAtTheCrashSites:'Scavengers at the crash sites.',
   clearTheScavengersFirst:'Clear the scavengers first.',
   scavengersDownScanTheWreck:'Scavengers down. Scan the wreck.',
-  allRecordersRecovered:'All recorders recovered.'
+  allRecordersRecovered:'All recorders recovered.',
+  // v3031: straying off the job on the endless plains.
+  leavingTheArea:'You are leaving the area.',
+  backInTheArea:'Back in the area.',
+  noEasterEggsThisWay:'There really are no easter eggs this way.',
+  // v3035: the last marker of a field job, as the drone lifts off for the depot.
+  allCoresTakenHeadingForTheDepot:'All cores taken. Heading for the depot.',
+  // v3040: the data jobs end at lift-off, the readings sent by uplink.
+  surveyCompleteReadingsSent:'Survey complete. Readings sent.',
+  allRelaysOnlineLogsSent:'All relays online. Fault logs sent.',
+  // v3041: the OSD picket fort's inspection lane.
+  picketEnterTheInspectionLane:'Picket control. Enter the inspection lane. Weapons safe.',
+  holdForSecurityScan:'Hold still for the security scan.',
+  weaponsSafeNearThePicket:'Weapons safe near the picket.',
+  scanClearEvidenceHatchOpen:'Scan clear. Evidence hatch open.',
+  scanClearUplinkOpen:'Scan clear. Uplink open.',
+  // v3046: hitting the OSD fort's cage outside the lane mouth.
+  picketControlUseTheLane:'Picket control. Use the lane.'
 };
 // Expected filename: the spoken text in lower case with spaces and punctuation removed.
 globalThis.AgentXVoiceRequestFile=text=>String(text).toLowerCase().replace(/[^a-z0-9]/g,'')+'.mp3';

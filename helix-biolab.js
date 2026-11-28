@@ -49,7 +49,8 @@ class HelixBiolabController{
   reset(){
     this.active=false;this.stage=null;this.lab=null;this.planet=null;this.t=0;this.state='idle';this.stateT=0;
     this.turnRate=0;this.hatchOpen=0;this.deliveryT=0;this.deliveryAnnounced=false;this.holdT=0;this.closeT=0;
-    this.turnT=0;this.turnStart=null;this.clearDistance=0;this.navPulse=0;this.exteriorDockRoute=[];this.exteriorDockLeg=0;this.exteriorDockPhase='idle';this.hatchMesh=null
+    this.turnT=0;this.turnStart=null;this.clearDistance=0;this.navPulse=0;this.exteriorDockRoute=[];this.exteriorDockLeg=0;this.exteriorDockPhase='idle';this.hatchMesh=null;
+    this.labPrev=null;this.labFree=undefined
   }
   begin(stage={}){
     this.reset();this.active=true;this.stage=stage;this.state='approach';this.t=0;this.navPulse=0;
@@ -181,14 +182,29 @@ class HelixBiolabController{
     const requiredClear=Math.max(38,Number(this.stage?.clearDistance)||58,this.hostClearanceRadius()+24);
     if(this.clearDistance>=requiredClear){this.state='complete';SoundFX.objectiveComplete();scenarioFlow.completeCurrentStage()}
   }
+  // v3046 (Dave: make the other stations solid too). The buckyball hull and the flat ring round
+  // its middle are solid when the lab is flown by hand. A hit puts the drone back where it was
+  // a frame ago and costs a shield once per contact.
+  labLocal(){const l=this.lab;if(!l)return null;const rel=[shipX-l.x,shipY-l.y,-l.z],ax=[rotate([1,0,0],l.rot),rotate([0,1,0],l.rot),rotate([0,0,1],l.rot)];return ax.map(a=>(rel[0]*a[0]+rel[1]*a[1]+rel[2]*a[2])/l.s)}
+  // v3047: pushed out to the surface by the shortest way, so the drone slides along the hull.
+  labPush(L){const m=.05;let best=null;for(const s of[{sphere:[0,0,0],r:1.6},{ring:true,r0:1.8,r1:2.1,y:0,hy:.1}]){const p=solidPush(s,L,m);if(p&&(!best||v3len(p)<v3len(best)))best=p}return best}
+  labHit(L){return!!this.labPush(L)}
+  labCollide(){
+    const L=this.labLocal();if(!L)return;const push=this.labPush(L);
+    if(!push){this.labFree=(this.labFree||0)+1;return}
+    moveOutOfSolid(this.lab,push,d=>this.shift(d));shake=Math.max(shake||0,3);
+    if((this.labFree??99)>12){damage('STRUCTURE');shake=Math.max(shake||0,6)}
+    this.labFree=0
+  }
   update(dt){
     if(!this.active||!this.lab||mode!=='play')return;this.t+=dt;this.stateT+=dt;this.navPulse+=dt;
+    if(this.state!=='approach'&&this.state!=='hatchNav')this.labPrev=null;
     if(this.state==='approach'){
-      this.moveWithPlayer(dt);const d=this.distanceTo(this.labCentre());
+      this.moveWithPlayer(dt);this.labCollide();const d=this.distanceTo(this.labCentre());
       if(d<Math.max(170,Number(this.stage?.revealRadius)||220))this.beginHatchNav();return
     }
     if(this.state==='hatchNav'){
-      this.moveWithPlayer(dt);if(this.hatchCaptureReady())this.beginHatchApproach();return
+      this.moveWithPlayer(dt);this.labCollide();if(this.hatchCaptureReady())this.beginHatchApproach();return
     }
     if(this.state==='hatchApproach'){this.updateHatchApproach(dt);return}
     if(this.state==='hatchOpen'){this.updateHatchOpen(dt);return}
@@ -294,32 +310,13 @@ class HelixBiolabController{
     if(!visible)return;
     const transferring=this.state==='delivery',q=transferring?this.sampleProgress():0;
     const w=transferring?this.samplePoint():this.sampleTarget();if(!w)return;const cp=proj(w);if(!cp)return;
+    // v3045: the shared tractor beam (engine.js)
     if(transferring&&q<.995){
       if(pickup){
-        // Exact recovery-pickup tractor language: receiver below the cockpit,
-        // narrow at the drone intake and wide at the physical canister.
+        // Pickup: the waves run from the canister down to the drone.
         const cargoCam=camPoint(w);
-        if(cargoCam&&cargoCam[2]>.78){
-          const pp=projectCam(cargoCam);if(pp){
-            const waves=5,flow=(this.deliveryT*.34)%1,sourceX=W*.5,sourceY=viewH+Math.max(70,viewH*.18),destX=pp.x,destY=pp.y,nearHalf=8,farHalf=34;
-            ctx.save();ctx.strokeStyle=C.c;ctx.lineWidth=VECTOR_LINE_WIDTH;ctx.globalAlpha=.70;
-            for(let i=0;i<waves;i++){
-              const t=((((i/waves)-flow)%1+1)%1),tp=1-Math.pow(1-t,2.05),leftX=lerp(sourceX-nearHalf,destX-farHalf,tp),rightX=lerp(sourceX+nearHalf,destX+farHalf,tp),y=lerp(sourceY,destY,tp);
-              if(y<-40||y>viewH+60)continue;const x=(leftX+rightX)*.5,bow=lerp(4,10,tp);
-              ctx.beginPath();ctx.moveTo(leftX,y);ctx.quadraticCurveTo(x,y-bow,rightX,y);ctx.stroke()
-            }
-            ctx.restore()
-          }
-        }
-      }else{
-        const origin={x:W*.5,y:viewH-4},dx=cp.x-origin.x,dy=cp.y-origin.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,px=-uy,py=ux,flow=(this.deliveryT*.42)%1;
-        ctx.save();ctx.strokeStyle=C.c;ctx.lineWidth=VECTOR_LINE_WIDTH;ctx.globalAlpha=.70;
-        for(let i=0;i<5;i++){
-          const t=.08+(((i/5)+flow)%1)*.86,cx=lerp(origin.x,cp.x,t),cy=lerp(origin.y,cp.y,t),half=lerp(8,Math.min(32,10+len*.05),t),bow=lerp(4,11,t);
-          ctx.beginPath();ctx.moveTo(cx+px*half,cy+py*half);ctx.quadraticCurveTo(cx+ux*bow,cy+uy*bow,cx-px*half,cy-py*half);ctx.stroke()
-        }
-        ctx.restore()
-      }
+        if(cargoCam&&cargoCam[2]>.78)drawTractorBeam(cp,this.deliveryT,{inbound:true,size:cp.k*.62*.72*2.2});
+      }else drawTractorBeam(cp,this.deliveryT,{size:cp.k*.62*.72*2.2});
     }
     if(pickup){
       drawMesh({type:'helixPheromoneCanister',x:w[0],y:w[1],z:w[2],s:.62,mx:.72,my:.72,mz:.72,rot:[0,.25,0]},HELIX_PHEROMONE_CANISTER_MESH,C.g,.98)

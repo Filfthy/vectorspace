@@ -500,7 +500,8 @@ class CorridorEnvironmentController {
       plant.spitterRecoil=Math.max(0,(plant.spitterRecoil||0)-dt*5.5);
       plant.spitterSwayT=(plant.spitterSwayT||0)+dt;
 
-      const inEncounter=z>24&&z<108;
+      // v3028: the plants stand down once the run is over and the autopilot has the drone.
+      const inEncounter=z>24&&z<108&&this.terminalState==='run';
       if(!inEncounter&&plant.spitterState!=='retracted')plant.spitterState='retracting';
 
       if(plant.spitterState==='retracted'){
@@ -600,7 +601,9 @@ class CorridorEnvironmentController {
     const step=5.2,max=this.length+70;
     for(let u=8,i=0;u<=max;u+=step,i++){
       const wz=this.startWorld+u,p=this.pathAtWorld(wz);
-      const inRelayClearing=(this.isRelayDestination()||this.isMonolithDestination())&&u>this.gladeStartU-8;
+      // v3028 (Dave: enemy plants still attack at the destination): every job's end zone is
+      // a clearing, not just the relay and monolith ones, so no spitters are placed there.
+      const inRelayClearing=this.hasGladeDestination()&&u>this.gladeStartU-8;
       for(const side of [-1,1]){
         // In the clearing, these become the actual foliage boundary: keep the same
         // swamp language but place the inner row just OUTSIDE the widened glade.
@@ -845,7 +848,14 @@ class CorridorEnvironmentController {
     if(this.hasGladeDestination()&&this.terminalState==='approach'){
       const target=this.standOffWorld;if(!target)return;
       inputX=moveToward(inputX,0,dt*5);inputY=moveToward(inputY,0,dt*5);aimX=aimY=0;
-      shipX=lerp(shipX,target[0],1-Math.exp(-dt*1.8));
+      // v3028 (Dave: the autopilot steers you into the obstacles at the side). It used to slide
+      // straight across to the stand-off while the lane was still narrow, scraping the bank. Now
+      // it keeps well inside the lane at every point and only reaches the stand-off as the lane
+      // opens out round it.
+      const lane=this.pathAtWorld(travel+1.2),room=Math.max(0,lane.half-1.15);
+      const goalX=clamp(target[0],lane.x-room,lane.x+room);
+      shipX=lerp(shipX,goalX,1-Math.exp(-dt*1.8));
+      shipX=clamp(shipX,lane.x-Math.max(room,Math.abs(shipX-lane.x)-dt*2),lane.x+Math.max(room,Math.abs(shipX-lane.x)-dt*2));
       const floor=this.floorAt(travel+1.2,shipX),targetY=this.gladeFloor+1.68;
       shipY=lerp(shipY,targetY,1-Math.exp(-dt*1.7));
       const focus=this.terminalDestination==='wreckage_recovery'?this.recorder:(this.isMonolithDestination()?this.monolithFocusWorld:(this.relayAction()==='console'?this.relayConsoleWorld:this.deliveryWorld));
@@ -1388,16 +1398,8 @@ class CorridorEnvironmentController {
   drawCabinCargo(){
     const state=this.cabinCargoState();if(!state)return;
     const cp=proj(state.point);
-    if(state.beam&&cp){
-      // Reuse the established outward-delivery tractor language: cargo and bowed
-      // fronts both travel from the bay toward the receiving table.
-      const origin=proj(cameraPointToWorld([0,-.34,.62]));if(origin){
-        const dx=cp.x-origin.x,dy=cp.y-origin.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,px=-uy,py=ux,waves=7,flow=(this.deliveryT*.72)%1;
-        ctx.save();ctx.strokeStyle=C.c;ctx.lineWidth=VECTOR_LINE_WIDTH;ctx.globalAlpha=.68;
-        for(let i=0;i<waves;i++){const t=.10+(((i/waves)+flow)%1)*.82,cx=lerp(origin.x,cp.x,t),cy=lerp(origin.y,cp.y,t),half=lerp(8,Math.min(34,10+len*.055),t),bow=lerp(5,18,t);ctx.beginPath();ctx.moveTo(cx+px*half,cy+py*half);ctx.quadraticCurveTo(cx+ux*bow,cy+uy*bow,cx-px*half,cy-py*half);ctx.stroke()}
-        ctx.restore()
-      }
-    }
+    // v3045: the shared tractor beam (engine.js)
+    if(state.beam&&cp)drawTractorBeam(cp,this.deliveryT,{size:cp.k*.5*1.02*2.2});
     drawMesh({type:'cabinParcel',x:state.point[0],y:state.point[1],z:state.point[2],s:.5,mx:1.02,my:.22,mz:.70,rot:[0,0,0]},courierFixtureBoxMesh,state.landed?C.y:C.c,.98)
   }
   drawRelayConsoleScreen(){
@@ -1427,14 +1429,8 @@ class CorridorEnvironmentController {
   drawRelayCargo(){
     const state=this.relayCargoState();if(!state)return;
     const cp=proj(state.point);
-    if(state.beam&&cp){
-      const origin=proj(cameraPointToWorld([0,-.34,.62]));if(origin){
-        const dx=cp.x-origin.x,dy=cp.y-origin.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,px=-uy,py=ux,waves=7,flow=(this.deliveryT*.72)%1;
-        ctx.save();ctx.strokeStyle=C.c;ctx.lineWidth=VECTOR_LINE_WIDTH;ctx.globalAlpha=.68;
-        for(let i=0;i<waves;i++){const t=.10+(((i/waves)+flow)%1)*.82,cx=lerp(origin.x,cp.x,t),cy=lerp(origin.y,cp.y,t),half=lerp(8,Math.min(34,10+len*.055),t),bow=lerp(5,18,t);ctx.beginPath();ctx.moveTo(cx+px*half,cy+py*half);ctx.quadraticCurveTo(cx+ux*bow,cy+uy*bow,cx-px*half,cy-py*half);ctx.stroke()}
-        ctx.restore()
-      }
-    }
+    // v3045: the shared tractor beam (engine.js)
+    if(state.beam&&cp)drawTractorBeam(cp,this.deliveryT,{size:cp.k*.5*1.02*2.2});
     // Tractor arcs are drawn after the environment, so repaint the same exact solid
     // cuboid once more before the parcel while a delivery is actually in progress.
     // This second pass is only for the late tractor effect; the normal facility pass

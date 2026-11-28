@@ -138,11 +138,8 @@ const AgentXCargoSpill={
   drawHandover(){
     const H=this.handover,h=this.hauler;if(!H||!h)return;
     const hq=camPoint([h.x,h.y,h.z]);if(hq[2]<.5)return;const hp=projectCam(hq);if(!hp)return;
-    const sx=W*.5,sy=viewH+Math.max(70,viewH*.18),flow=(H.t*.5)%1;
-    ctx.save();ctx.strokeStyle=C.c;ctx.lineWidth=VECTOR_LINE_WIDTH;ctx.globalAlpha=.7;
-    for(let i=0;i<5;i++){const t=(((i/5)+flow)%1),tp=1-Math.pow(1-t,2.05),half=lerp(8,30,tp),x=lerp(sx,hp.x,tp),y=lerp(sy,hp.y,tp),bow=lerp(4,10,tp);
-      if(y<-40||y>viewH+60)continue;ctx.beginPath();ctx.moveTo(x-half,y);ctx.quadraticCurveTo(x,y-bow,x+half,y);ctx.stroke()}
-    ctx.restore();
+    // v3045: the shared tractor beam (engine.js)
+    drawTractorBeam(hp,H.t);
     const start=cameraPointToWorld([0,-.95,1.55]);
     for(let i=0;i<H.n;i++){const q=ease(clamp((H.t-i*.22)/(this.HANDOVER_SECONDS-.5),0,1));if(q<=0||q>=1)continue;
       drawMesh({x:lerp(start[0],h.x,q),y:lerp(start[1],h.y,q),z:lerp(start[2],h.z,q),s:.5,mx:1.02,my:.22,mz:.7,rot:[0,H.t*3+i,0]},courierFixtureBoxMesh,C.c,.98)}

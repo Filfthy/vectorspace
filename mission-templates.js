@@ -1531,11 +1531,11 @@
         contactId:'cassian_erivan_snade',
         titles:['A Lost Ledger','Salvage Rights','An Unfortunate Collision'],
         descriptions:[
-          'X. A vessel belonging to an acquaintance met an asteroid. Its recorder contains a ledger that several people would find fascinating. I would prefer it to find me first. Hand it in at the depot.',
-          'There is a wreck in an asteroid field and a crew of opportunists picking at it. Somewhere inside is a recorder I would like to own. The depot will hold it for me.'
+          'X. A vessel belonging to an acquaintance met an asteroid. Its recorder contains a ledger that several people would find fascinating. I would prefer it to find me first. Leave it at my dead drop.',
+          'There is a wreck in an asteroid field and a crew of opportunists picking at it. Somewhere inside is a recorder I would like to own. Leave it in the locker I keep for such things.'
         ],
         completionSubjects:['The ledger is home','Salvage concluded'],
-        completionBodies:['The recorder reached the depot and nobody else has read it. CR {credits} released. Standing: +{rep}.'],
+        completionBodies:['The recorder reached my locker and nobody else has read it. CR {credits} released. Standing: +{rep}.'],
         failureMail:{contactId:'cassian_erivan_snade',subjects:['The ledger remains at large'],bodies:['The ledger is still in the wreck, and the opportunists are still beside it. That is the least elegant possible outcome.']},
         abandonMail:{contactId:'cassian_erivan_snade',subjects:['Second thoughts about salvage'],bodies:['You left before collecting the recorder. Someone less discreet will collect it instead.']},
         personalFollowUp:{contactId:'cassian_erivan_snade',minRisk:5,chance:.2,subjects:['The ledger was illuminating'],bodies:['The ledger was everything I hoped. Three people I know are about to have a very difficult month.']}
@@ -1730,11 +1730,11 @@
         cargo:['a pallet of franchise stock','frozen taco shells','a box of sauce packets, the big kind'],
         destinations:['the Compact freight depot'],
         descriptions:[
-          'Dude, {cargo} is sitting in {origin} and the depot is waiting on it. Grab it, launch, drop it at {destination}. That is literally the whole job.',
-          'So Corporate stores our stock at a Compact depot now. Do not ask me why. Pick up {cargo} downtown and fly it up there.'
+          'Dude, {cargo} is sitting in {origin} and dispatch is waiting on it. Grab it, launch, drop it in a slot at {destination}. That is literally the whole job.',
+          'So the franchise ran out and Corporate wants {cargo} routed through dispatch. Do not ask me why. Pick it up downtown and fly it up to the hub.'
         ],
         completionSubjects:['Depot signed for it','Stock delivered'],
-        completionBodies:['The depot signed for {cargo}. Payment: CR {credits}. Standing: +{rep}.'],
+        completionBodies:['Dispatch logged {cargo}. Payment: CR {credits}. Standing: +{rep}.'],
         civilianTrafficMail:{
           contactId:'nyxo_malloc',
           assaultSubjects:['Dude. The cars.'],incidentSubjects:['Traffic complaint, dude'],
@@ -1743,9 +1743,9 @@
           failureAddenda:['Also there is a traffic complaint. So that is fun.'],
           abandonAddenda:['And you left a traffic complaint behind. Awesome.']
         },
-        failureMail:{contactId:'nyxo_malloc',subjects:['Dude, the stock'],bodies:['Dude, the stock never made the depot. Now there is a franchise with no shells and a manager who will not stop calling me.']},
+        failureMail:{contactId:'nyxo_malloc',subjects:['Dude, the stock'],bodies:['Dude, the stock never made dispatch. Now there is a franchise with no shells and a manager who will not stop calling me.']},
         abandonMail:{contactId:'nyxo_malloc',subjects:['You bailed?'],bodies:['You bailed on a pallet pickup? Dude. It was a pallet.']},
-        personalFollowUp:{contactId:'nyxo_malloc',minRisk:3,chance:.24,subjects:['Depot guy says hi'],bodies:['Dude, the depot guy said you parked like a legend. I am putting that in your file. We do not have files. I am making one.']}
+        personalFollowUp:{contactId:'nyxo_malloc',minRisk:3,chance:.24,subjects:['Depot guy says hi'],bodies:['Dude, the carousel guy said you slotted it like a legend. I am putting that in your file. We do not have files. I am making one.']}
       },
       helix:{
         contactId:'navira_derris',cargoStyle:'case',
@@ -1753,11 +1753,11 @@
         cargo:['a sealed specimen case','a cold-chain sample cassette','a field culture rack'],
         destinations:['the Compact freight depot'],
         descriptions:[
-          'X. A city lab has {cargo} for us. Helix freight goes through the Compact depot, so collect it from {origin}, launch and hand it over at {destination}. Please keep it level. It is alive.',
+          'X. A city lab has {cargo} for us. Collect it from {origin}, launch and bring it to the specimen intake at {destination}. Please keep it level. It is alive.',
           'A small collection job. There is {cargo} waiting in {origin}. It needs to reach {destination} before it warms up, so please do not sightsee.'
         ],
         completionSubjects:['Sample received','Cold chain intact'],
-        completionBodies:['The depot logged {cargo} in and the temperature trace never moved. CR {credits} released. Standing: +{rep}.'],
+        completionBodies:['The intake logged {cargo} in and the temperature trace never moved. CR {credits} released. Standing: +{rep}.'],
         civilianTrafficMail:{
           contactId:'navira_derris',
           assaultSubjects:['About the traffic'],incidentSubjects:['A traffic report'],
@@ -1766,7 +1766,7 @@
           failureAddenda:['There is also a traffic report, which does not help.'],
           abandonAddenda:['And a traffic report. That makes the withdrawal harder to explain.']
         },
-        failureMail:{contactId:'navira_derris',subjects:['The sample was lost'],bodies:['The sample did not reach the depot. It was the only one of its kind. I will ask the lab whether they can grow another, which will take some weeks.']},
+        failureMail:{contactId:'navira_derris',subjects:['The sample was lost'],bodies:['The sample did not reach the lab. It was the only one of its kind. I will ask the lab whether they can grow another, which will take some weeks.']},
         abandonMail:{contactId:'navira_derris',subjects:['Sample still in the city'],bodies:['You left the sample in the city. It will not survive the wait. I would like to understand why.']},
         personalFollowUp:{contactId:'navira_derris',minRisk:4,chance:.2,subjects:['The culture survived'],bodies:['The culture rack arrived and the cells are dividing normally. You flew a living thing out of a city and through a launch without upsetting it. That is genuinely difficult.']}
       },
@@ -1780,7 +1780,7 @@
           'A small errand. Collect {cargo} from a city, leave quietly, and see it safely to {destination}. The less the city remembers, the better.'
         ],
         completionSubjects:['Received without comment','A tidy errand'],
-        completionBodies:['The depot confirms a crate arrived and that nobody looked at it. CR {credits} released. Standing: +{rep}.'],
+        completionBodies:['My locker confirms a crate arrived and that nobody looked at it. CR {credits} released. Standing: +{rep}.'],
         civilianTrafficMail:{
           contactId:'cassian_erivan_snade',
           assaultSubjects:['Noise'],incidentSubjects:['A traffic report'],
@@ -1789,7 +1789,7 @@
           failureAddenda:['The traffic report does not help.'],
           abandonAddenda:['Leaving a traffic report behind you is worse than leaving the crate.']
         },
-        failureMail:{contactId:'cassian_erivan_snade',subjects:['An undelivered courtesy'],bodies:['The case did not reach the depot. Somebody will now have to explain that, and I would rather it were not me.']},
+        failureMail:{contactId:'cassian_erivan_snade',subjects:['An undelivered courtesy'],bodies:['The case did not reach the locker. Somebody will now have to explain that, and I would rather it were not me.']},
         abandonMail:{contactId:'cassian_erivan_snade',subjects:['An unfinished errand'],bodies:['You left the errand unfinished. A crate sitting in a city is a crate that people start to notice.']},
         personalFollowUp:{contactId:'cassian_erivan_snade',minRisk:4,chance:.2,subjects:['Forgettable, in the best way'],bodies:['Delivered without a whisper. You have a gift for being forgettable, X. I mean that kindly.']}
       }
@@ -2028,7 +2028,7 @@
           'I need {cargo} lifted out of {origin}. Please do not shoot anything near the case. Crystal remembers stress, and I want to measure the town, not you.'
         ],
         completionSubjects:['Samples logged','The crystal arrived intact'],
-        completionBodies:['The samples reached the depot intact. Early readings are very interesting, which is my favourite kind. CR {credits} released. Standing: +{rep}.'],
+        completionBodies:['The samples reached the lab intact. Early readings are very interesting, which is my favourite kind. CR {credits} released. Standing: +{rep}.'],
         civilianTrafficMail:{
           contactId:'navira_derris',
           assaultSubjects:['About the town traffic'],incidentSubjects:['A note on the traffic'],
@@ -2051,7 +2051,7 @@
           'There is {cargo} waiting in {origin}. Its paperwork is a little thin. Yours, if anyone asks, need not exist at all. Deliver it to {destination}.'
         ],
         completionSubjects:['The stones have a new home','Ownership settled'],
-        completionBodies:['The consignment reached the depot without anyone asking a question. CR {credits} released. Standing: +{rep}.'],
+        completionBodies:['The consignment reached the locker without anyone asking a question. CR {credits} released. Standing: +{rep}.'],
         civilianTrafficMail:{
           contactId:'cassian_erivan_snade',
           assaultSubjects:['Rather loud'],incidentSubjects:['A small commotion'],
@@ -2136,13 +2136,12 @@
     }
   };
 
-  // v1140 survey run: the groundside pickup run with survey markers on the plains
-  // (environment-surface.js buildSurvey). Fly over every marker, then the town opens:
-  // collect the ground team's case, launch and hand it over at the depot. Any world
-  // colour, so it shows the world types off.
+  // v1140 survey run: survey markers on the plains (environment-surface.js buildSurvey). Fly
+  // over every marker, then (v3040) the drone lifts off and the readings go to the client by
+  // uplink. Any world colour, so it shows the world types off.
   const surveyRun={
     id:'survey_run',
-    version:1,
+    version:3,
     family:'groundside_pickup',
     musicMode:'calm',
     minLevel:4,
@@ -2155,83 +2154,93 @@
       basePay:2600,payPerRisk:1820,payRiskSquare:112,randomPay:400,roundPay:50,
       baseXp:360,xpPerRisk:80,xpRiskSquare:8
     },
-    defaults:{origin:'the survey team\'s field office',destination:'the Compact freight depot',cargo:'a sealed survey case'},
+    defaults:{destination:'the Compact freight depot',cargo:'the survey readings'},
     planetaryRequirements:{landingBody:'planet',landingColour:{choices:['green','cyan','magenta','yellow','orange','blue'],weights:[22,18,16,16,14,14]},moonCount:{min:0,max:2}},
     civilianTrafficPolicy:groundsidePickup.civilianTrafficPolicy,
-    sections:groundsidePickup.sections.map((s,i)=>i===1?{...s,label:'Survey Run',params:{...s.params,routeLength:520,treeClumps:8,surveyPoints:{base:2,perRisk:.25,min:2,max:4,round:true}}}:s),
+    // v3030 (Dave: core samples sends me to the city, I do not know why). No city: the job is
+    // flown on open plains (destination 'field'), the drone lifts off from there once the last
+    // marker is done and takes what it gathered to the depot. Core Samples, Vent Survey and
+    // Relay Repair build on these sections too (they change section 1).
+    // v3040 (Dave: survey data flown to the Free Traders depot makes no sense): the readings go
+    // to the client by uplink as the drone lifts off, and the job ends there. Core Samples adds
+    // the transit and depot back, as its cores are a physical case.
+    sections:[
+      groundsidePickup.sections[0],
+      {...groundsidePickup.sections[1],label:'Survey Run',params:{...groundsidePickup.sections[1].params,destination:'field',routeLength:520,treeClumps:8,surveyPoints:{base:2,perRisk:.25,min:2,max:4,round:true}}}
+    ],
     presentation:{
       helix:{
-        contactId:'navira_derris',cargoStyle:'case',
+        contactId:'navira_derris',cargoStyle:'data',
         titles:['Field Survey','Ground Truth','Survey Sweep'],
-        cargo:['a sealed survey case','soil and tissue cores','the ground team\'s survey logs'],
+        cargo:['the survey readings','the ground truth readings','the plains survey logs'],
         destinations:['the Compact freight depot','a Helix collection point at the depot'],
         descriptions:[
-          'My orbital scans of this world disagree with each other, which is wonderful. Fly the survey points on the plains so I can check them against the ground, then collect {cargo} from {origin} and bring it to {destination}.',
-          'I need low, slow readings from the plains, every survey point, no shortcuts. Then pick up {cargo} from {origin} and hand it over at {destination}. The ground team has been out there a while. Be nice to them.'
+          'My orbital scans of this world disagree with each other, which is wonderful. Fly the survey points on the plains so I can check them against the ground. The moment your drone lifts off, the uplink sends {cargo} straight to me.',
+          'I need low, slow readings from the plains, every survey point, no shortcuts. When the last one is done, lift off and the uplink sends {cargo} straight to my lab. I will be refreshing my screen until they arrive.'
         ],
         completionSubjects:['Survey received','Ground truth logged'],
-        completionBodies:['Every survey point is logged and {cargo} reached the depot. The scans agree now. Slightly disappointing, scientifically. CR {credits} released. Standing: +{rep}.'],
-        failureMail:{contactId:'navira_derris',subjects:['The survey is incomplete'],bodies:['Your drone was lost before the survey reached the depot. The readings you did take arrived. The rest of them are still on that world.']},
-        abandonMail:{contactId:'navira_derris',subjects:['Survey abandoned'],bodies:['You left before the survey was finished. The ground team is still waiting for its pickup.']},
-        personalFollowUp:{contactId:'navira_derris',minRisk:3,chance:.22,subjects:['About your flight line'],bodies:['Your survey track was very straight. The ground team asked if you were an autopilot. I said no, just very good.']}
+        completionBodies:['Every survey point is logged and {cargo} came through the uplink. The scans agree now. Slightly disappointing, scientifically. CR {credits} released. Standing: +{rep}.'],
+        failureMail:{contactId:'navira_derris',subjects:['The survey is incomplete'],bodies:['Your drone was lost before the uplink went out. The readings went down with it. The answers are still on that world.']},
+        abandonMail:{contactId:'navira_derris',subjects:['Survey abandoned'],bodies:['You left before the survey was finished. My orbital scans are still arguing with each other, and now nobody can settle it.']},
+        personalFollowUp:{contactId:'navira_derris',minRisk:3,chance:.22,subjects:['About your flight line'],bodies:['Your survey track was very straight. My colleagues asked if you were an autopilot. I said no, just very good.']}
       },
       security:{
-        contactId:'kudo_shang',cargoStyle:'case',
+        contactId:'kudo_shang',cargoStyle:'data',
         titles:['Track Survey','Ground Sweep','Remnant Check'],
-        cargo:['a sealed survey case','the patrol team\'s track logs','a remnant track report'],
+        cargo:['the track survey data','the survey readings','the remnant track readings'],
         destinations:['the Compact freight depot'],
         descriptions:[
-          'Satellite passes show tracks on the plains of this world. Fly every survey point at low level and confirm or deny remnant movement. Then collect {cargo} from {origin} and deliver it to {destination}.',
-          'Ground survey. Every marker, no exceptions. If it is remnant armour I want to know before it knows we are looking. Collect {cargo} from {origin} after, and deliver it to {destination}.'
+          'Satellite passes show tracks on the plains of this world. Fly every survey point at low level and confirm or deny remnant movement. The uplink sends {cargo} to me when you lift off.',
+          'Ground survey. Every marker, no exceptions. If it is remnant armour I want to know before it knows we are looking. Your drone sends {cargo} to me by uplink as it climbs out.'
         ],
         completionSubjects:['Survey complete','Ground sweep logged'],
         completionBodies:['All survey points are confirmed and the report is in. Payment: CR {credits}. Standing: +{rep}.'],
-        failureMail:{contactId:'kudo_shang',subjects:['Survey incomplete'],bodies:['The survey was not completed and the report did not arrive. Return and finish it.']},
+        failureMail:{contactId:'kudo_shang',subjects:['Survey incomplete'],bodies:['Your drone went down before the uplink. The readings were lost with it. Return and finish it.']},
         abandonMail:{contactId:'kudo_shang',subjects:['Unauthorised withdrawal'],bodies:['You left the survey unfinished. I do not accept half a picture.']},
         personalFollowUp:{contactId:'kudo_shang',minRisk:4,chance:.18,subjects:['Re: track survey'],bodies:['Your survey matched the satellite to within a metre. Adequate.']}
       },
       trade:{
-        contactId:'corvella_pallis',cargoStyle:'case',
+        contactId:'corvella_pallis',cargoStyle:'data',
         titles:['Route Survey','New Road Survey','Plains Mapping'],
-        cargo:['a sealed survey case','the road crew\'s plans','a case of route charts'],
+        cargo:['the survey readings','the road survey data','the route readings'],
         destinations:['the Compact freight depot','a Compact depot in high orbit'],
         descriptions:[
-          'Sweetie, I want to put a freight road across these plains. Fly the survey points for me, low and lovely, then pick up {cargo} from {origin} and bring it to {destination}.',
-          'Babe, the road crew needs real readings before they pour anything. Every survey point, then collect {cargo} from {origin} and drop it at {destination}. I will be watching the tracker. Obviously.'
+          'Sweetie, I want to put a freight road across these plains. Fly the survey points for me, low and lovely, and the moment you lift off the uplink sends {cargo} straight to me.',
+          'Babe, the road crew needs real readings before they pour anything. Every survey point, then lift off and your drone sends me {cargo} on the way up. I will be watching the tracker. Obviously.'
         ],
         completionSubjects:['Road survey in','My road has a route, babe'],
-        completionBodies:['The survey is in and {cargo} is logged at the depot. My road crew says the line is perfect. Payment: CR {credits}. Standing: +{rep}.'],
-        failureMail:{contactId:'corvella_pallis',subjects:['Sweetie, the survey'],bodies:['Sweetie, the survey never reached the depot and neither did you. My road is going to be very wiggly.']},
+        completionBodies:['The survey is in and {cargo} came through the moment you lifted off. My road crew says the line is perfect. Payment: CR {credits}. Standing: +{rep}.'],
+        failureMail:{contactId:'corvella_pallis',subjects:['Sweetie, the survey'],bodies:['Sweetie, your drone went down before the uplink and the readings went with it. My road is going to be very wiggly.']},
         abandonMail:{contactId:'corvella_pallis',subjects:['Babe, the markers'],bodies:['You left with markers still unflown, babe. The road crew is just standing there.']},
         personalFollowUp:{contactId:'corvella_pallis',minRisk:3,chance:.22,subjects:['Thinking about my road'],bodies:['The road crew want to name the new road after the contractor who surveyed it. I said I would ask. I am asking, sweetie.']}
       },
       quickbite:{
-        contactId:'nyxo_malloc',cargoStyle:'case',
+        contactId:'nyxo_malloc',cargoStyle:'data',
         titles:['Delivery Route Survey','Map the Shortcut','GPS Is Lying'],
-        cargo:['a sealed survey case','the franchise\'s route box','a box of route maps labelled DO NOT LOSE'],
+        cargo:['the survey readings','the route survey data','a file of route readings labelled DO NOT LOSE'],
         destinations:['the Compact freight depot'],
         descriptions:[
-          'Dude. Our routing system says there is a lake on this route. There is no lake. Fly the survey points so we can prove it, then grab {cargo} from {origin} and take it to {destination}.',
-          'So corporate wants a new shortcut across these plains, and somebody has to actually look at them. That is you. Hit every marker, collect {cargo} from {origin}, drop it at {destination}.'
+          'Dude. Our routing system says there is a lake on this route. There is no lake. Fly the survey points so we can prove it. When you lift off, the drone beams {cargo} straight to me. I do not even have to get up.',
+          'So corporate wants a new shortcut across these plains, and somebody has to actually look at them. That is you. Hit every marker, then just lift off. The drone sends {cargo} over by itself. Honestly the best kind of job.'
         ],
         completionSubjects:['There was no lake, dude','Shortcut mapped'],
-        completionBodies:['Survey done, maps delivered. Turns out there was a lake. A small one. The routing system is insufferable now. Payment: CR {credits}. Standing: +{rep}.'],
-        failureMail:{contactId:'nyxo_malloc',subjects:['The survey exploded'],bodies:['Dude, your drone went down and the maps did not make it. Corporate says use the old route. The old route has the lake.']},
+        completionBodies:['Survey done, readings came through. Turns out there was a lake. A small one. The routing system is insufferable now. Payment: CR {credits}. Standing: +{rep}.'],
+        failureMail:{contactId:'nyxo_malloc',subjects:['The survey exploded'],bodies:['Dude, your drone went down before the uplink and the readings went with it. Corporate says use the old route. The old route has the lake.']},
         abandonMail:{contactId:'nyxo_malloc',subjects:['You skipped the markers?'],bodies:['You left before the survey was done. Now we still do not know about the lake.']},
         personalFollowUp:{contactId:'nyxo_malloc',minRisk:3,chance:.24,subjects:['The lake thing'],bodies:['So the routing system and I are not speaking. It knows what it did.']}
       },
       jackals:{
-        contactId:'cassian_erivan_snade',cargoStyle:'case',
+        contactId:'cassian_erivan_snade',cargoStyle:'data',
         titles:['A Quiet Survey','Land of Opportunity','Prospective Ownership'],
-        cargo:['a sealed survey case','the surveyor\'s private notes','a case of very interesting boundary readings'],
+        cargo:['the survey readings','the boundary readings','a file of very interesting boundary readings'],
         destinations:['the Compact freight depot','a quiet locker at the Compact depot'],
         descriptions:[
-          'There is a stretch of land on this world that my family may shortly come to own. Before anyone else notices it, I would like it surveyed. Fly every marker, then collect {cargo} from {origin} and see it to {destination}.',
-          'A surveyor of my acquaintance has left her work unfinished, through no fault of her own. Please complete the survey points on the plains, then collect {cargo} from {origin} and deliver it to {destination}. Discreetly.'
+          'There is a stretch of land on this world that my family may shortly come to own. Before anyone else notices it, I would like it surveyed. Fly every marker, and the moment you lift off {cargo} will come quietly to me.',
+          'A surveyor of my acquaintance has left her work unfinished, through no fault of her own. Please complete the survey points on the plains. Your drone will send {cargo} to me as it climbs. Discreetly.'
         ],
         completionSubjects:['The land is spoken for','A valuable survey'],
         completionBodies:['The survey is complete and the readings are delightful. The land will be changing hands in due course. CR {credits} released. Standing: +{rep}.'],
-        failureMail:{contactId:'cassian_erivan_snade',subjects:['An incomplete picture'],bodies:['The survey did not reach the depot. Someone else may notice the land first. I would find that tiresome.']},
+        failureMail:{contactId:'cassian_erivan_snade',subjects:['An incomplete picture'],bodies:['The survey went down with your drone before it could reach me. Someone else may notice the land first. I would find that tiresome.']},
         abandonMail:{contactId:'cassian_erivan_snade',subjects:['Markers left unflown'],bodies:['You left before the survey was finished. Half a map is worth rather less than half the price.']},
         personalFollowUp:{contactId:'cassian_erivan_snade',minRisk:3,chance:.2,subjects:['On property'],bodies:['The land is now mine. I have no idea what to do with it. Owning it was the point.']}
       }
@@ -2243,42 +2252,42 @@
   // ash fall, then the pickup. Its own clients and voices.
   // v1930: CORE SAMPLES. A moon survey for Helix and the Free Traders: three or four
   // impact craters, each sampled on a low dive across the bowl (environment-surface.js
-  // survey mode 'core'), then the usual pickup and depot run.
+  // survey mode 'core'), then lift off and take the cores to the depot (v3030).
   const craterCores={
     ...surveyRun,
     id:'crater_cores',
     minLevel:4,
-    defaults:{origin:'the core-sampling crew\'s lander',destination:'the Compact freight depot',cargo:'a rack of core tubes'},
+    defaults:{destination:'the Compact freight depot',cargo:'the core samples'},
     allowedFactions:['helix','trade'],
     factionWeights:{helix:5,trade:3},
     board:{category:'delivery',weight:.45,maxPerBoard:1},
     risk:{base:3,min:3,levelsPerStep:2,max:10,jitter:1},
     planetaryRequirements:{landingBody:'moon',moonCount:{min:1,max:4}},
-    sections:surveyRun.sections.map((s,i)=>i===1?{...s,label:'Core Samples',params:{...s.params,surveyPoints:undefined,coreSites:{base:3,perRisk:.2,min:3,max:4,round:true}}}:s),
+    sections:[...surveyRun.sections.map((s,i)=>i===1?{...s,label:'Core Samples',params:{...s.params,surveyPoints:undefined,coreSites:{base:3,perRisk:.2,min:3,max:4,round:true}}}:s),...groundsidePickup.sections.filter(s=>s.type==='space_transit'||s.type==='free_traders_depot_terminal')],
     presentation:{
       helix:{
         contactId:'navira_derris',cargoStyle:'case',
         titles:['Core Samples','Impact Record','Crater Cores'],
-        cargo:['a rack of core tubes','the sampler\'s cold store','a case of regolith cores'],
+        cargo:['the core samples','the crater cores','a case of regolith cores'],
         destinations:['the Compact freight depot','a Helix collection point at the depot'],
         descriptions:[
-          'Every crater on this moon is a dated record of what hit it. Take a core from each marked crater. The sampler only reaches from low down, so dive across the bowl. Then collect {cargo} from {origin} and bring it to {destination}.',
-          'I want cores from the marked craters, taken from the floor, not the rim. Fly low across each one. The crew at {origin} has {cargo} waiting for {destination}.'
+          'Every crater on this moon is a dated record of what hit it. Take a core from each marked crater. The sampler only reaches from low down, so dive across the bowl. Then bring {cargo} to {destination}.',
+          'I want cores from the marked craters, taken from the floor, not the rim. Fly low across each one, then bring {cargo} to {destination}. Gently, please.'
         ],
         completionSubjects:['Cores received','The impact record'],
-        completionBodies:['The cores are in and {cargo} reached the depot intact. One layer is older than the moon is supposed to be. I am going to enjoy that. CR {credits} released. Standing: +{rep}.'],
-        failureMail:{contactId:'navira_derris',subjects:['The core samples'],bodies:['Your drone was lost before the cores reached the depot. The craters will keep. They have kept for a very long time.']},
+        completionBodies:['The cores are in and {cargo} reached the lab intact. One layer is older than the moon is supposed to be. I am going to enjoy that. CR {credits} released. Standing: +{rep}.'],
+        failureMail:{contactId:'navira_derris',subjects:['The core samples'],bodies:['Your drone was lost before the cores reached the lab. The craters will keep. They have kept for a very long time.']},
         abandonMail:{contactId:'navira_derris',subjects:['Sampling abandoned'],bodies:['You left with craters still unsampled. The record is incomplete, which is the one thing a record should not be.']},
         personalFollowUp:{contactId:'navira_derris',minRisk:3,chance:.22,subjects:['About the old layer'],bodies:['The old layer in your cores was not from the moon at all. Something brought it here. I have been thinking about what for a week.']}
       },
       trade:{
         contactId:'corvella_pallis',cargoStyle:'case',
         titles:['Claim Cores','Moon Rocks, Babe','Assay Run'],
-        cargo:['a rack of assay cores','the claim crew\'s core tubes','a case of moon rock'],
+        cargo:['the assay cores','the core samples','a case of moon rock'],
         destinations:['the Compact freight depot'],
         descriptions:[
-          'Sweetie, I want to know what is under those craters before I buy the moon. Well, part of the moon. Dive low over the marked craters for cores, then pick up {cargo} from {origin} and bring it to {destination}.',
-          'Babe, my assayer says the good stuff is at the bottom of the craters, so that is where you are going. Low and fast across each one. Then {cargo} from {origin} to {destination}.'
+          'Sweetie, I want to know what is under those craters before I buy the moon. Well, part of the moon. Dive low over the marked craters for cores, then bring {cargo} to {destination}.',
+          'Babe, my assayer says the good stuff is at the bottom of the craters, so that is where you are going. Low and fast across each one. Then {cargo} goes to {destination}.'
         ],
         completionSubjects:['Claim assayed','My moon'],
         completionBodies:['The cores are in and {cargo} is at the depot. The assay is very promising, sweetie. I might name a crater after you. Payment: CR {credits}. Standing: +{rep}.'],
@@ -2292,7 +2301,7 @@
     ...surveyRun,
     id:'vent_survey',
     minLevel:6,
-    defaults:{origin:'the vent survey team\'s field office',destination:'the Compact freight depot',cargo:'a sealed sample case'},
+    defaults:{destination:'the Compact freight depot',cargo:'the vent readings'},
     volcanic:true,
     allowedFactions:['helix','trade','quickbite','security'],
     factionWeights:{helix:5,trade:3,quickbite:2,security:2},
@@ -2302,62 +2311,62 @@
     sections:surveyRun.sections.map((s,i)=>i===1?{...s,label:'Vent Survey',params:{...s.params,surveyPoints:{base:3,perRisk:.2,min:3,max:4,round:true}}}:s),
     presentation:{
       helix:{
-        contactId:'navira_derris',cargoStyle:'case',
+        contactId:'navira_derris',cargoStyle:'data',
         titles:['Vent Survey','Hot Ground','Fissure Readings'],
-        cargo:['a sealed sample case','vent gas cylinders','the ground team\'s thermal logs'],
+        cargo:['the vent readings','the thermal readings','the fissure gas readings'],
         destinations:['the Compact freight depot','a Helix collection point at the depot'],
         descriptions:[
-          'This world is still cooling, and its vents are giving off things I cannot identify from orbit. Fly the survey points low over the fissures, then collect {cargo} from {origin} and bring it to {destination}.',
-          'I need thermal readings from the plains, every survey point. The ground team has been sampling the vents and would very much like to leave. Collect {cargo} from {origin} and hand it over at {destination}.'
+          'This world is still cooling, and its vents are giving off things I cannot identify from orbit. Fly the survey points low over the fissures, and {cargo} come to me by uplink the moment you lift off.',
+          'I need thermal readings from the plains, every survey point. Fly low over the vents, then lift off and your drone sends me {cargo} as it climbs. Mind the hot bits. They are the interesting bits, but mind them.'
         ],
         completionSubjects:['Vent readings received','Hot data'],
-        completionBodies:['Every point is logged and {cargo} reached the depot intact. One of the gases is new to me. I am delighted. CR {credits} released. Standing: +{rep}.'],
-        failureMail:{contactId:'navira_derris',subjects:['The vent survey'],bodies:['Your drone was lost before the samples reached the depot. Whatever was in those cylinders is still on that world, which is probably where it wants to be.']},
-        abandonMail:{contactId:'navira_derris',subjects:['Survey abandoned'],bodies:['You left before the survey was finished. The ground team is still standing next to a volcano. They asked me to mention that.']},
+        completionBodies:['Every point is logged and {cargo} came through intact. One of the gases is new to me. I am delighted. CR {credits} released. Standing: +{rep}.'],
+        failureMail:{contactId:'navira_derris',subjects:['The vent survey'],bodies:['Your drone was lost before the uplink went out, and the readings went with it. Whatever those vents are breathing out is still a mystery, which is probably how it likes it.']},
+        abandonMail:{contactId:'navira_derris',subjects:['Survey abandoned'],bodies:['You left before the survey was finished. The vents are still breathing out things I cannot name. I asked them politely. They did not answer.']},
         personalFollowUp:{contactId:'navira_derris',minRisk:3,chance:.22,subjects:['About the new gas'],bodies:['I have named the new gas after the survey number, not after you. I did consider it.']}
       },
       trade:{
-        contactId:'corvella_pallis',cargoStyle:'case',
+        contactId:'corvella_pallis',cargoStyle:'data',
         titles:['Ash Road Survey','Hot Claim','Mining Road'],
-        cargo:['a sealed survey case','the claim surveyor\'s charts','a case of assay cores'],
+        cargo:['the survey readings','the claim survey data','the ore readings'],
         destinations:['the Compact freight depot'],
         descriptions:[
-          'Sweetie, there is good ore under all that ash and I want a mining road across it before anyone else gets ideas. Fly the survey points, then pick up {cargo} from {origin} and bring it to {destination}. Mind the cracks, babe.',
-          'Babe, my claim surveyor got her boots melted and went home. Finish her survey points for me, collect {cargo} from {origin} and drop it at {destination}. I will make it worth your while.'
+          'Sweetie, there is good ore under all that ash and I want a mining road across it before anyone else gets ideas. Fly the survey points, and the moment you lift off the uplink sends me {cargo}. Mind the cracks, babe.',
+          'Babe, my claim surveyor got her boots melted and went home. Finish her survey points for me and your drone will send me {cargo} as it climbs. I will make it worth your while.'
         ],
         completionSubjects:['Claim surveyed','My hot little road'],
-        completionBodies:['The survey is in and {cargo} is at the depot. The ore is lovely and the road runs right between two volcanoes. Romantic, really. Payment: CR {credits}. Standing: +{rep}.'],
-        failureMail:{contactId:'corvella_pallis',subjects:['Sweetie, the claim'],bodies:['Sweetie, the survey never reached the depot. Somebody else is going to put a road there now and it will be ugly.']},
+        completionBodies:['The survey is in and {cargo} reached me the moment you lifted off. The ore is lovely and the road runs right between two volcanoes. Romantic, really. Payment: CR {credits}. Standing: +{rep}.'],
+        failureMail:{contactId:'corvella_pallis',subjects:['Sweetie, the claim'],bodies:['Sweetie, your drone went down before the uplink and took the survey with it. Somebody else is going to put a road there now and it will be ugly.']},
         abandonMail:{contactId:'corvella_pallis',subjects:['Babe, the ash'],bodies:['You left with survey points still unflown, babe. I know it is hot down there. That is not an excuse.']},
         personalFollowUp:{contactId:'corvella_pallis',minRisk:3,chance:.22,subjects:['Our road'],bodies:['They paved the first stretch of the mining road this week. I drove a hauler down it myself, sweetie. In my head I was racing you.']}
       },
       quickbite:{
-        contactId:'nyxo_malloc',cargoStyle:'case',
+        contactId:'nyxo_malloc',cargoStyle:'data',
         titles:['Volcano Run','Soup Route','The Hot Shortcut'],
-        cargo:['a sealed survey case','a thermal bag of route data','the courier\'s melted map'],
+        cargo:['the route readings','the volcano route data','the survey readings'],
         destinations:['the Compact freight depot'],
         descriptions:[
-          'Dude, we have a franchise on a volcano world now. I am not joking. Couriers keep getting lost in the ash, so fly the survey points and map it, then grab {cargo} from {origin} and take it to {destination}.',
-          'Corporate wants a delivery route that does not go through any lava. Low bar, honestly. Hit every marker, collect {cargo} from {origin}, drop it at {destination}.'
+          'Dude, we have a franchise on a volcano world now. I am not joking. Couriers keep getting lost in the ash, so fly the survey points and map it. The drone sends {cargo} to me when you take off. I do the rest. By which I mean nothing.',
+          'Corporate wants a delivery route that does not go through any lava. Low bar, honestly. Hit every marker and lift off. The drone sends me {cargo} on its own.'
         ],
         completionSubjects:['Route mapped, no lava','We have a volcano route'],
         completionBodies:['Survey done, route mapped. Zero lava on it, which is a company record. Payment: CR {credits}. Standing: +{rep}.'],
-        failureMail:{contactId:'nyxo_malloc',subjects:['The volcano won'],bodies:['Dude, your drone went down and the route data did not make it. Couriers are back to guessing. Guessing near volcanoes. Great.']},
+        failureMail:{contactId:'nyxo_malloc',subjects:['The volcano won'],bodies:['Dude, your drone went down before the uplink and the route data went with it. Couriers are back to guessing. Guessing near volcanoes. Great.']},
         abandonMail:{contactId:'nyxo_malloc',subjects:['You left the markers?'],bodies:['You left before the survey was done. The franchise is still open and still nobody can find it.']},
         personalFollowUp:{contactId:'nyxo_malloc',minRisk:3,chance:.24,subjects:['volcano franchise update'],bodies:['The volcano franchise has five stars now. Four of them are from couriers saying they did not die.']}
       },
       security:{
-        contactId:'kudo_shang',cargoStyle:'case',
+        contactId:'kudo_shang',cargoStyle:'data',
         titles:['Seismic Survey','Thermal Sweep','Heat Source Check'],
-        cargo:['a sealed survey case','the seismic team\'s logs','a thermal anomaly report'],
+        cargo:['the thermal survey data','the seismic readings','the thermal anomaly readings'],
         destinations:['the Compact freight depot'],
         descriptions:[
-          'There is a heat signature on this world that does not match the vents. Fly every survey point and confirm whether it is geology or remnant machinery. Then collect {cargo} from {origin} and deliver it to {destination}.',
-          'Thermal survey. Every marker, low and steady. Ash hides machines as well as it hides ground. Collect {cargo} from {origin} after, and deliver it to {destination}.'
+          'There is a heat signature on this world that does not match the vents. Fly every survey point and confirm whether it is geology or remnant machinery. Your drone sends {cargo} to me by uplink when it lifts off.',
+          'Thermal survey. Every marker, low and steady. Ash hides machines as well as it hides ground. The uplink sends {cargo} to me when you lift off.'
         ],
         completionSubjects:['Thermal survey complete','Heat source identified'],
         completionBodies:['The survey is in. The heat source was geology. That is the answer I wanted. Payment: CR {credits}. Standing: +{rep}.'],
-        failureMail:{contactId:'kudo_shang',subjects:['Survey incomplete'],bodies:['The survey was not completed. The heat source is still unidentified. Return and finish it.']},
+        failureMail:{contactId:'kudo_shang',subjects:['Survey incomplete'],bodies:['Your drone went down before the uplink and the readings were lost with it. The heat source is still unidentified. Return and finish it.']},
         abandonMail:{contactId:'kudo_shang',subjects:['Unauthorised withdrawal'],bodies:['You left the survey unfinished. Unknown heat sources do not become known on their own.']},
         personalFollowUp:{contactId:'kudo_shang',minRisk:4,chance:.18,subjects:['Re: thermal survey'],bodies:['Your survey cleared that world for a mining permit. The miners do not know your name. That is how it should be.']}
       }
@@ -2429,7 +2438,7 @@
         ],
         completionSubjects:['Recorders received','The interesting moment'],
         completionBodies:['The recorders are in. The drones were not shot down. They flew into something they were studying. I am almost proud of them. CR {credits} released. Standing: +{rep}.'],
-        failureMail:{contactId:'navira_derris',subjects:['Crash data lost'],bodies:['Your drone was lost before the recorders reached the depot. I now have more crashes to explain.']},
+        failureMail:{contactId:'navira_derris',subjects:['Crash data lost'],bodies:['Your drone was lost before the recorders reached the lab. I now have more crashes to explain.']},
         abandonMail:{contactId:'navira_derris',subjects:['Recovery abandoned'],bodies:['You left before the recorders were recovered. The scavengers will sell my interesting moment for scrap.']},
         personalFollowUp:{contactId:'navira_derris',minRisk:3,chance:.22,subjects:['About the crash'],bodies:['I have reconstructed the sampling drones\' last minute. They were enjoying themselves.']}
       },
@@ -2444,7 +2453,7 @@
         ],
         completionSubjects:['A tidy recovery','Nothing to see'],
         completionBodies:['The recorders are mine again and nobody heard a thing. The scavengers will not be talking either. CR {credits} released. Standing: +{rep}.'],
-        failureMail:{contactId:'cassian_erivan_snade',subjects:['An unfortunate outcome'],bodies:['The recorders did not reach the depot. Somewhere a scavenger is listening to my private conversations. I find that tiresome.']},
+        failureMail:{contactId:'cassian_erivan_snade',subjects:['An unfortunate outcome'],bodies:['The recorders did not reach the locker. Somewhere a scavenger is listening to my private conversations. I find that tiresome.']},
         abandonMail:{contactId:'cassian_erivan_snade',subjects:['Left lying about'],bodies:['You left the wrecks where anyone might find them. That was careless of you, and expensive for me.']},
         personalFollowUp:{contactId:'cassian_erivan_snade',minRisk:3,chance:.2,subjects:['On recorders'],bodies:['I listened to the recordings myself. One of my couriers was singing when it fell. Badly, but with feeling.']}
       }
@@ -2452,7 +2461,7 @@
   };
 
   // v1670: RELAY REPAIR. Storms and old ordnance knock out the relay masts that carry a
-  // world's traffic and nav signals. Fly past each downed mast to reset it, then the pickup.
+  // world's traffic and nav signals. Fly past each downed mast to reset it, then lift off, the fault logs going by uplink (v3040).
   const relayRepair={
     ...surveyRun,
     id:'relay_repair',
@@ -2461,52 +2470,52 @@
     factionWeights:{trade:4,security:3,quickbite:3},
     board:{category:'delivery',weight:.55,maxPerBoard:1},
     risk:{base:1,min:1,levelsPerStep:2,max:8,jitter:1},
-    defaults:{origin:'the relay crew\'s depot',destination:'the Compact freight depot',cargo:'the relay crew\'s diagnostics case'},
+    defaults:{destination:'the Compact freight depot',cargo:'the mast fault logs'},
     planetaryRequirements:{landingBody:'planet',landingColour:{choices:['green','blue','cyan','yellow','magenta'],weights:[30,25,18,15,12]},moonCount:{min:0,max:2}},
     sections:surveyRun.sections.map((s,i)=>{if(i!==1)return s;const params={...s.params,relayMasts:{base:2,perRisk:.25,min:2,max:4,round:true}};delete params.surveyPoints;return{...s,label:'Relay Repair',params}}),
     presentation:{
       trade:{
-        contactId:'corvella_pallis',cargoStyle:'case',
+        contactId:'corvella_pallis',cargoStyle:'data',
         titles:['Relay Repair','Lights On','Signal Run'],
-        cargo:['the relay crew\'s diagnostics case','a case of burnt-out relay boards','the relay logs'],
+        cargo:['the mast fault logs','the relay diagnostics','the relay logs'],
         destinations:['the Compact freight depot'],
         descriptions:[
-          'Sweetie, the relay masts on this world went dark in a storm and my haulers are flying blind. Fly past each mast to reset it, then pick up {cargo} from {origin} and bring it to {destination}.',
-          'Babe, half the relays on my freight road are down. Every one you reset is a hauler that gets home tonight. Then collect {cargo} from {origin} and drop it at {destination}.'
+          'Sweetie, the relay masts on this world went dark in a storm and my haulers are flying blind. Fly past each mast to reset it. Your drone sends me {cargo} as it climbs out.',
+          'Babe, half the relays on my freight road are down. Every one you reset is a hauler that gets home tonight. Lift off when they are done and {cargo} come straight to me, so I know what broke them.'
         ],
         completionSubjects:['The lights are on, babe','Relays back up'],
         completionBodies:['Every mast is back online and my haulers can see again. They sent a little cheer over the channel. It was for you, sweetie. Payment: CR {credits}. Standing: +{rep}.'],
-        failureMail:{contactId:'corvella_pallis',subjects:['Sweetie, the relays'],bodies:['Sweetie, the relays are still dark and the case never reached the depot. My haulers are crawling along by dead reckoning.']},
+        failureMail:{contactId:'corvella_pallis',subjects:['Sweetie, the relays'],bodies:['Sweetie, your drone went down before the uplink and the fault logs went with it. My haulers are crawling along by dead reckoning.']},
         abandonMail:{contactId:'corvella_pallis',subjects:['Babe, the masts'],bodies:['You left with masts still blinking red, babe. I can see them on my board. They are judging me.']},
         personalFollowUp:{contactId:'corvella_pallis',minRisk:3,chance:.22,subjects:['Those relays'],bodies:['The relay crew asked who reset the masts so fast. I said my favourite operator. They asked if that was a professional term. It is now.']}
       },
       security:{
-        contactId:'kudo_shang',cargoStyle:'case',
+        contactId:'kudo_shang',cargoStyle:'data',
         titles:['Relay Restoration','Signal Integrity','Mast Reset'],
-        cargo:['the relay crew\'s diagnostics case','a sealed signal log','the mast fault report'],
+        cargo:['the mast fault logs','the relay diagnostics','the mast fault report'],
         destinations:['the Compact freight depot'],
         descriptions:[
-          'OSD relay masts on this world are down. Patrols are operating without coverage. Reset every mast, then collect {cargo} from {origin} and deliver it to {destination}.',
-          'Downed relays leave the lanes blind. Fly past each mast and bring it back online. Then collect {cargo} from {origin} and deliver it to {destination}.'
+          'OSD relay masts on this world are down. Patrols are operating without coverage. Reset every mast. Your drone sends {cargo} to me by uplink as it climbs.',
+          'Downed relays leave the lanes blind. Fly past each mast and bring it back online. The uplink sends me {cargo} when you lift off.'
         ],
         completionSubjects:['Coverage restored','Relays online'],
         completionBodies:['All masts report online. Patrol coverage is restored. Payment: CR {credits}. Standing: +{rep}.'],
-        failureMail:{contactId:'kudo_shang',subjects:['Coverage not restored'],bodies:['The relays remain down. Patrols are still blind. Return and finish it.']},
+        failureMail:{contactId:'kudo_shang',subjects:['Coverage not restored'],bodies:['Your drone went down before the uplink. The fault logs were lost with it. Patrols are still blind. Return and finish it.']},
         abandonMail:{contactId:'kudo_shang',subjects:['Unauthorised withdrawal'],bodies:['You left with relays still down. Partial coverage is no coverage.']},
         personalFollowUp:{contactId:'kudo_shang',minRisk:4,chance:.18,subjects:['Re: relay restoration'],bodies:['A patrol intercepted a smuggler on that world the night after you reset the relays. You were part of that. Noted.']}
       },
       quickbite:{
-        contactId:'nyxo_malloc',cargoStyle:'case',
+        contactId:'nyxo_malloc',cargoStyle:'data',
         titles:['GPS Is Down Again','Relay Run','Turn It Off And On'],
-        cargo:['the relay crew\'s diagnostics case','a box of spare relay boards','the courier routing log'],
+        cargo:['the mast fault logs','the relay diagnostics','the relay error log'],
         destinations:['the Compact freight depot'],
         descriptions:[
-          'Dude, the relays on this world went down and our couriers are navigating by vibes. Fly past each mast to reset it, then grab {cargo} from {origin} and take it to {destination}.',
-          'So the relay masts need turning off and on again, but from the air, by someone who will not crash into them. That is you. Then collect {cargo} from {origin} and drop it at {destination}.'
+          'Dude, the relays on this world went down and our couriers are navigating by vibes. Fly past each mast to reset it. The drone sends me {cargo} when you take off, so that part is basically automatic.',
+          'So the relay masts need turning off and on again, but from the air, by someone who will not crash into them. That is you. Then lift off and the drone sends {cargo} to me by itself. I love that for us.'
         ],
         completionSubjects:['GPS is back','The couriers can see'],
         completionBodies:['Relays are up. Couriers stopped calling Dispatch to ask which way is north. Payment: CR {credits}. Standing: +{rep}.'],
-        failureMail:{contactId:'nyxo_malloc',subjects:['Still no GPS'],bodies:['Dude, your drone went down and the relays are still dark. One courier delivered a pizza to a rock.']},
+        failureMail:{contactId:'nyxo_malloc',subjects:['Still no GPS'],bodies:['Dude, your drone went down before the uplink and the fault logs went with it. The relays are still dark. One courier delivered a pizza to a rock.']},
         abandonMail:{contactId:'nyxo_malloc',subjects:['The masts are still red'],bodies:['You left with masts still down. The couriers are back to vibes.']},
         personalFollowUp:{contactId:'nyxo_malloc',minRisk:3,chance:.24,subjects:['relay thing'],bodies:['The couriers want to buy you a drink. I said you are a drone pilot and might not drink. They said a drone can have a drink. I did not argue.']}
       }
@@ -2537,7 +2546,7 @@
   };
   const GROUND_SETTINGS={
     forest:{label:'Forest',place:'the forest',site:'the cabin',siteA:'a cabin deep in the forest',
-      planet:{landingBody:{choices:['planet','moon'],weights:[70,30]},landingColour:{choices:['green','blue','magenta'],weights:[70,15,15]},moonCount:{min:0,max:2}},
+      planet:{landingBody:{choices:['planet','moon'],weights:[70,30]},landingColour:{choices:['green','blue'],weights:[80,20]},moonCount:{min:0,max:2}},
       approach:{terrain:'plains',destination:'forest',routeLength:360,treeClumps:7,entryRadius:24},corridor:{length:650}},
     swamp:{label:'Swamp',place:'the swamp',site:'the stilt outpost',siteA:'an outpost on stilts in the swamp',
       planet:{landingBody:'planet',landingColour:'cyan',moonCount:{min:0,max:2}},
@@ -2548,7 +2557,7 @@
   };
   // ending(settingKey) gives the corridor's terminal for that setting.
   const groundJob=def=>({
-    version:3,musicMode:'calm',maxLevel:null,encounterTable:groundEncounters,   // v3021: 3, so data jobs are dealt again with the stations
+    version:4,musicMode:'calm',maxLevel:null,encounterTable:groundEncounters,   // v3021: 3, so data jobs are dealt again with the stations. v3031: 4, no forests on magenta crystal worlds
     settingWeights:{forest:5,swamp:3,canyon:3},settingMinLevel:{swamp:3,canyon:3},
     ...def,
     forSetting(key){
@@ -3173,11 +3182,57 @@
     defaultMaxPerTemplate:2
   };
 
+  // v3043 STATION TOUR (Dave: create a test only mission where I visit them one by one). DEV
+  // only, never dealt to the board (weight 0): a handover at every network's own station in turn,
+  // cases and data alternating, with a short transit between. Launch it from the DEV tab.
+  const tourDepot=(label,facility,cargo,extra={})=>({type:'free_traders_depot_terminal',label,params:{difficulty:1,scale:26,spawnDistance:475,spawnX:-36,spawnY:-12,pitch:-.085,yaw:.58,roll:.05,
+    depotRevealRadius:205,terminalStageDistance:82,terminalCaptureRadius:86,terminalStandOff:15.5,transferSeconds:3.1,turnSeconds:1.75,clearDistance:52,...(facility?{facility}:{}),
+    ...(cargo?{cargoKind:'cargo',startMessage:'Deliver the cargo',transferMessage:'Handing over the cargo',transferHud:'CARGO HANDOFF',receivedHud:'CARGO RECEIVED',completeVoice:'deliveryComplete'}
+      :{cargoKind:'data',startMessage:'Upload the data',transferMessage:'Uploading the tour data',transferHud:'DATA UPLOAD',receivedHud:'DATA RECEIVED',completeVoice:'dataTransferComplete'}),...extra}});
+  const tourHop=(to,hud)=>({type:'space_transit',label:`To ${to}`,params:{difficulty:1,duration:2.6,message:`HEADING TO ${to.toUpperCase()}`,hud,playZoomSound:true}});
+  const stationTour={
+    id:'station_tour',version:1,family:'dev_tour',musicMode:'calm',minLevel:1,maxLevel:null,devOnly:true,
+    allowedFactions:['trade'],factionWeights:{trade:1},
+    board:{category:'delivery',weight:0,maxPerBoard:0},
+    risk:{base:1,min:1,levelsPerStep:99,max:1,jitter:0},
+    reward:{basePay:0,payPerRisk:0,payRiskSquare:0,randomPay:0,roundPay:50,baseXp:0,xpPerRisk:0,xpRiskSquare:0},
+    defaults:{destination:'every network station',cargo:'the tour packages'},
+    sections:[
+      tourHop('the Free Traders depot','TO FREIGHT DEPOT'),
+      tourDepot('Free Traders Freight Depot',null,true),
+      tourHop('the OSD picket fort','TO OSD PICKET'),
+      tourDepot('OSD Picket Fort','osd',true),
+      tourHop('the Resolute','TO RESOLUTE'),
+      tourDepot('OSD Battlecruiser Resolute','osdCruiser',false),
+      tourHop('QuickBite dispatch','TO QUICKBITE HUB'),
+      tourDepot('QuickBite Dispatch Hub','quickbite',true),
+      tourHop('the Helix biolab','TO HELIX BIOLAB'),
+      {type:'helix_biolab_approach',label:'Helix Orbital Biolab',params:{navDistance:720,navX:48,navY:-12,labScale:34,planetRadius:290,
+        revealRadius:220,hatchCaptureRadius:92,hatchStandOff:15.5,hatchOpenSeconds:.82,deliverySeconds:2.35,hatchCloseSeconds:.74,turnSeconds:1.78,clearDistance:58,
+        message:'PROCEED TO HELIX ORBITAL BIOLAB',hud:'HELIX BIOLAB',markerLabel:'HELIX BIOLAB',deliveryVoice:'helixSampleDelivered'}},
+      tourHop('the dead drop','TO DEAD DROP'),
+      tourDepot('Red Jackal Dead Drop','jackals',true)
+    ],
+    presentation:{
+      trade:{
+        contactId:'corvella_pallis',cargoStyle:'case',
+        titles:['Station Tour'],
+        cargo:['the tour packages'],
+        destinations:['every network station'],
+        descriptions:['DEV test. One handover at every network station in turn: the Free Traders depot, the OSD picket fort, the Resolute, QuickBite dispatch, the Helix biolab and a Red Jackal dead drop.'],
+        completionSubjects:['Station tour complete'],
+        completionBodies:['Every station visited. DEV test, no pay.'],
+        failureMail:{contactId:'corvella_pallis',subjects:['Station tour ended'],bodies:['The station tour ended early.']},
+        abandonMail:{contactId:'corvella_pallis',subjects:['Station tour abandoned'],bodies:['The station tour was abandoned.']}
+      }
+    }
+  };
+
   globalThis.AgentXMissionData={
     schemaVersion:2,
     boardRules,
     groundSettings:GROUND_SETTINGS,
-    templates:{remote_delivery:remoteDelivery,remote_pickup:remotePickup,remote_data:remoteData,wreck_scan:wreckScan,recon_sweep:reconSweep,crash_rescue:crashRescue,specimen_recovery:specimenRecovery,taco_run:tacoRun,station_defence:stationDefence,wreck_recovery:wreckRecovery,factory_strike:factoryStrike,nest_clearance:nestClearance,groundside_pickup:groundsidePickup,crystal_consignment:crystalConsignment,survey_run:surveyRun,vent_survey:ventSurvey,crater_cores:craterCores,crash_recovery:crashRecovery,relay_repair:relayRepair,lattice_survey:latticeSurvey,convoy_escort:convoyEscort,customs_run:customsRun,cargo_spill:cargoSpill,bunker_raid:bunkerRaid,dune_armour_clearance:duneArmourClearance,ice_field_armour:iceFieldArmour,asteroid_delivery:asteroidDelivery,station_delivery:stationDelivery,penthouse_delivery:penthouseDelivery,secure_terminal_intrusion:secureTerminalIntrusion,asteroids:asteroidClearance,fighters:fighterDestroy,combat_recovery:combatRecovery,deep_core:deepCore},
+    templates:{remote_delivery:remoteDelivery,remote_pickup:remotePickup,remote_data:remoteData,wreck_scan:wreckScan,recon_sweep:reconSweep,crash_rescue:crashRescue,specimen_recovery:specimenRecovery,taco_run:tacoRun,station_defence:stationDefence,wreck_recovery:wreckRecovery,factory_strike:factoryStrike,nest_clearance:nestClearance,groundside_pickup:groundsidePickup,crystal_consignment:crystalConsignment,survey_run:surveyRun,vent_survey:ventSurvey,crater_cores:craterCores,crash_recovery:crashRecovery,station_tour:stationTour,relay_repair:relayRepair,lattice_survey:latticeSurvey,convoy_escort:convoyEscort,customs_run:customsRun,cargo_spill:cargoSpill,bunker_raid:bunkerRaid,dune_armour_clearance:duneArmourClearance,ice_field_armour:iceFieldArmour,asteroid_delivery:asteroidDelivery,station_delivery:stationDelivery,penthouse_delivery:penthouseDelivery,secure_terminal_intrusion:secureTerminalIntrusion,asteroids:asteroidClearance,fighters:fighterDestroy,combat_recovery:combatRecovery,deep_core:deepCore},
     rewardMail
   };
 })();

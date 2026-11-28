@@ -544,7 +544,8 @@
           }
         }
         if(new Set(kinds).size<6)return `only ${new Set(kinds).size} world kinds built (${[...new Set(kinds)].join(', ')})`;
-        if(moon&&!sd.trees.some(t=>t.feature==='crater'))return 'no craters on a moon';
+        // v3037: moons have no decorative craters any more (a crater means a core site).
+        if(moon&&sd.trees.some(t=>t.feature==='crater'&&!t.coreSite))return 'decorative craters on a moon (only core sites should have them)';
         planetLandingBody='planet'
       }
     });

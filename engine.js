@@ -78,6 +78,30 @@ function steerExteriorAutopilot(controller,point,dt,maxRate=1.25){
   }else controller.turnRate=(controller.turnRate||0)*Math.exp(-dt*7);
   viewRoll=moveToward(viewRoll,0,dt*3.1);return angle
 }
+// v3045 ONE TRACTOR BEAM (Dave: the tractor beam does not come from the bottom of the screen;
+// make it universally a more substantial arc like in the Christmas promo). Every tractor beam in
+// the game is drawn here: wide bowed wave fronts from the drone's bay at the foot of the screen
+// to the cargo, the arcs bowing towards the cargo, more of them the longer the beam.
+//   target   the cargo's screen point ({x,y})
+//   time     a clock for the flow (seconds)
+//   options  inbound: the waves run from the cargo down to the drone (a pickup)
+//            size:    ignored since v3058 (the beam's width is its own, not the cargo's)
+//            alpha, rate (flow speed), from: another start point (default the foot of the screen)
+function drawTractorBeam(target,time,options={}){
+  if(!target||!Number.isFinite(target.x)||!Number.isFinite(target.y))return;
+  const ob=options.from||{x:W*.5,y:H},dx=target.x-ob.x,dy=target.y-ob.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,px=-uy,py=ux;
+  // v3059: Dave's values from tools/beam-tuner.html. A fixed cone out of the bay, like a torch:
+  // a fixed width at the bay and a fixed spread, wider the further it reaches, never sized from the
+  // cargo (options.size is ignored). Waves bunch towards the far end, and bend a little more there.
+  const waves=clamp(Math.round(len/62),1,10),flow=((time||0)*(options.rate||.45))%1,base=H*.048,spread=.39,bunch=1.9;
+  ctx.save();ctx.strokeStyle=options.color||C.c;ctx.lineWidth=VECTOR_LINE_WIDTH;ctx.globalAlpha=options.alpha??1;
+  for(let i=0;i<waves;i++){
+    let u=((i/waves)+flow)%1;if(options.inbound)u=1-u;
+    const s=u*(1+bunch)/(1+bunch*u),t=.06+s*.9,x=lerp(ob.x,target.x,t),y=lerp(ob.y,target.y,t),half=base+spread*t*len,bow=half*lerp(.14,.2,t);
+    ctx.beginPath();ctx.moveTo(x+px*half,y+py*half);ctx.quadraticCurveTo(x+ux*bow,y+uy*bow,x-px*half,y-py*half);ctx.stroke()
+  }
+  ctx.restore()
+}
 function updateExteriorTargetAutopilot(controller,target,stop,shiftFn,dt,options={}){
   if(!target||!stop||typeof shiftFn!=='function')return{angle:Infinity,dist:Infinity,arrived:false};
   const maxRate=Number.isFinite(options.maxRate)?options.maxRate:1.20;

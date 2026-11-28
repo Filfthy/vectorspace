@@ -295,40 +295,16 @@ class TacoBeaconDeliveryController{
   drawTractorAndFood(){
     const s=this.packageState();if(!s?.from||!s?.to)return;
     const p=[lerp(s.from[0],s.to[0],s.q),lerp(s.from[1],s.to[1],s.q),lerp(s.from[2],s.to[2],s.q)],cp=proj(p),a=proj(s.from),b=proj(s.to);
+    const boxScale=(this.kind==='station'&&this.host)?lerp(this.host.s*.15,.58,s.q):.58;
+    // v3045: the shared tractor beam (engine.js)
     if(s.beam){
       if(this.kind==='station'&&this.state==='pickup'){
-        // EXACT pickup presentation used by the recovery missions. The tractor
-        // receiver is the cargo bay below the cockpit: NARROW at the player's
-        // intake and WIDE at the package. Wavefronts flow inward with the cargo.
+        // Pickup: the waves run from the package down to the drone's intake.
         const cargoCam=camPoint(p);
-        if(cargoCam&&cargoCam[2]>.78){
-          const pp=projectCam(cargoCam);
-          if(pp){
-            const waves=5,flow=(this.foodT*.34)%1;
-            const sourceX=W*.5,sourceY=viewH+Math.max(70,viewH*.18);
-            const destX=pp.x,destY=pp.y,nearHalf=8,farHalf=34;
-            ctx.save();ctx.strokeStyle=C.c;ctx.lineWidth=VECTOR_LINE_WIDTH;ctx.globalAlpha=.70;
-            for(let i=0;i<waves;i++){
-              const t=((((i/waves)-flow)%1+1)%1),tp=1-Math.pow(1-t,2.05);
-              const leftX=lerp(sourceX-nearHalf,destX-farHalf,tp);
-              const rightX=lerp(sourceX+nearHalf,destX+farHalf,tp);
-              const y=lerp(sourceY,destY,tp);
-              if(y<-40||y>viewH+60)continue;
-              const x=(leftX+rightX)*.5,half=(rightX-leftX)*.5,bow=lerp(4,10,tp);
-              ctx.beginPath();ctx.moveTo(leftX,y);ctx.quadraticCurveTo(x,y-bow,rightX,y);ctx.stroke()
-            }
-            ctx.restore()
-          }
-        }
-      }else if(a&&b){
-        const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,px=-uy,py=ux,flow=(this.t*.72)%1;
-        ctx.save();ctx.strokeStyle=C.c;ctx.lineWidth=VECTOR_LINE_WIDTH;ctx.globalAlpha=.68;
-        for(let i=0;i<7;i++){const t=.10+(((i/7)+flow)%1)*.82,cx=lerp(a.x,b.x,t),cy=lerp(a.y,b.y,t),half=lerp(8,Math.min(34,10+len*.055),t),bow=lerp(5,18,t);ctx.beginPath();ctx.moveTo(cx+px*half,cy+py*half);ctx.quadraticCurveTo(cx+ux*bow,cy+uy*bow,cx-px*half,cy-py*half);ctx.stroke()}
-        ctx.restore()
-      }
+        if(cargoCam&&cargoCam[2]>.78&&cp)drawTractorBeam(cp,this.foodT,{inbound:true,size:cp.k*boxScale*1.10*2.2});
+      }else if(cp)drawTractorBeam(cp,this.t,{size:cp.k*boxScale*1.10*2.2});   // follows the box, as every other delivery does
     }
     if(!cp)return;
-    const boxScale=(this.kind==='station'&&this.host)?lerp(this.host.s*.15,.58,s.q):.58;
     const drawBox=()=>{
       drawMesh({x:p[0],y:p[1],z:p[2],s:boxScale,mx:1.10,my:.18,mz:.80,rot:this.boxFacingRot()},tacoFoodBoxMesh,C.c,.98)
     };

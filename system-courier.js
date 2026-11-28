@@ -684,33 +684,13 @@ class CourierController {
     // emerge naturally from behind it.
     const centre=this.fixturePoint(state.local,state.x,state.y,progress);
     const cp=proj(centre);
-    if(state.beam&&cp){
-      // Retro tractor field: repeated moving bowed wavefronts rather than straight
-      // laser-like rays. The arcs originate just above dashboard level and travel
-      // towards the cargo, reading visually like a string of `)))))`.
-      const origin=proj([shipX,shipY-.52,.52]);
-      if(origin){
-        const dx=cp.x-origin.x,dy=cp.y-origin.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,px=-uy,py=ux;
-        const waves=7,flow=(this.cargoT*.72)%1;
-        ctx.save();ctx.strokeStyle=C.c;ctx.lineWidth=VECTOR_LINE_WIDTH;ctx.globalAlpha=.68;
-        for(let i=0;i<waves;i++){
-          const t=.10+(((i/waves)+flow)%1)*.82;
-          const cx=lerp(origin.x,cp.x,t),cy=lerp(origin.y,cp.y,t);
-          const half=lerp(8,Math.min(34,10+len*.055),t);
-          const bow=lerp(5,18,t);
-          ctx.beginPath();
-          ctx.moveTo(cx+px*half,cy+py*half);
-          ctx.quadraticCurveTo(cx+ux*bow,cy+uy*bow,cx-px*half,cy-py*half);
-          ctx.stroke();
-        }
-        ctx.restore()
-      }
-    }
     const food=this.stage?.cargoStyle==='food',cargoCol=state.landed?C.y:C.c;
     // v2670 (Dave: the taco box is still see through with the X when delivered). The Taco
     // Beacon order is the same solid box with the emblem on its lid as at the pickup, so
     // nothing is drawn over it and the box hides its own far side.
     const taco=food&&this.stage?.type==='taco_asteroid_delivery'&&typeof tacoFoodBoxMesh!=='undefined';
+    // v3045: the shared tractor beam (engine.js)
+    if(state.beam&&cp)drawTractorBeam(cp,this.cargoT,{size:cp.k*.5*(taco?1.1:food?1.08:.92)*2.2});
     this.drawWireBox(state.local,state.x,state.y,taco?1.1:food ? 1.08 : .92,food ? .16 : .30,taco?.8:food ? .78 : .70,cargoCol,.96,progress,taco?(state.landed?tacoFoodBoxLandedMesh:tacoFoodBoxMesh):courierFixtureBoxMesh);
     const c=this.path(state.local),z=state.local-progress+.01;
     if(food&&!taco){

@@ -1090,13 +1090,8 @@ class StationDeliveryController {
     // its side and making it look like a different package.
     const q=this.state==='padDelivery'?this.padCargoProgress:1,target=this.padDropPoint(),origin=cameraPointToWorld([0,-.34,1.05]);
     const x=lerp(origin[0],target[0],q),y=lerp(origin[1],target[1],q),z=lerp(origin[2],target[2],q),cp=proj([x,y,z]);
-    if(this.state==='padDelivery'&&q>0&&q<.995&&cp){
-      // Anchor the tractor field explicitly to bottom-centre of the cockpit/view,
-      // matching the established delivery language. A world-space source moved
-      // the apparent emitter up the screen whenever the station autopilot pitched.
-      const op={x:W*.5,y:viewH-4};
-      const dx=cp.x-op.x,dy=cp.y-op.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,px=-uy,py=ux,flow=(this.padDeliveryT*.75)%1;ctx.save();ctx.strokeStyle=C.c;ctx.lineWidth=VECTOR_LINE_WIDTH;ctx.globalAlpha=.70;for(let i=0;i<7;i++){const t=.10+(((i/7)+flow)%1)*.82,cx=lerp(op.x,cp.x,t),cy=lerp(op.y,cp.y,t),half=lerp(8,Math.min(34,10+len*.055),t),bow=lerp(5,18,t);ctx.beginPath();ctx.moveTo(cx+px*half,cy+py*half);ctx.quadraticCurveTo(cx+ux*bow,cy+uy*bow,cx-px*half,cy-py*half);ctx.stroke()}ctx.restore()
-    }
+    // v3045: the shared tractor beam (engine.js)
+    if(this.state==='padDelivery'&&q>0&&q<.995&&cp)drawTractorBeam(cp,this.padDeliveryT,{size:cp.k*.5*1.02*2.2});
     // Keep the parcel camera/cockpit-aligned during transfer. After touchdown the
     // captured world basis is reused so the parcel stays fixed on Pad 03 instead
     // of billboarding towards the player as the drone departs.
@@ -1414,9 +1409,8 @@ class StationDeliveryController {
     const landed=this.state!=='delivery'||this.cargoProgress>=.999,q=this.state==='delivery'?this.cargoProgress:1;
     const sx=0,sy=-.42,sz=.82,targetY=-.78,targetZ=10.72-travel;
     const x=0,y=lerp(sy,targetY,q),z=lerp(sz,targetZ,q),cp=proj([x,y,z]);
-    if(this.state==='delivery'&&q<.995&&cp){
-      const origin=proj([0,-.48,.52]);if(origin){const dx=cp.x-origin.x,dy=cp.y-origin.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,px=-uy,py=ux,flow=(this.deliveryT*.75)%1;ctx.save();ctx.strokeStyle=C.c;ctx.lineWidth=VECTOR_LINE_WIDTH;ctx.globalAlpha=.68;for(let i=0;i<7;i++){const t=.12+(((i/7)+flow)%1)*.80,cx=lerp(origin.x,cp.x,t),cy=lerp(origin.y,cp.y,t),half=lerp(7,25,t),bow=lerp(4,15,t);ctx.beginPath();ctx.moveTo(cx+px*half,cy+py*half);ctx.quadraticCurveTo(cx+ux*bow,cy+uy*bow,cx-px*half,cy-py*half);ctx.stroke()}ctx.restore()}
-    }
+    // v3045: the shared tractor beam (engine.js)
+    if(this.state==='delivery'&&q<.995&&cp)drawTractorBeam(cp,this.deliveryT,{size:cp.k*.5*1.02*2.2});
     drawMesh({type:'stationCargo',x,y,z,s:.5,mx:1.02,my:.22,mz:.70,rot:[0,0,0]},courierFixtureBoxMesh,landed?C.y:C.c,.98)
   }
   hudRight(){

@@ -169,7 +169,7 @@
         <div class="saveFileRow"><button id="campaignExport" type="button">Save to file</button><button id="campaignImport" type="button">Load from file</button><input id="campaignImportFile" type="file" accept=".json,application/json" hidden></div>
         <p class="optionNote">Reset removes Agent X campaign progress, money, XP, reputation, equipment and purchased skills.</p>
         <button id="campaignReset" class="dangerOption" type="button">Reset campaign</button>
-        <p class="optionNote buildInfo">Build v3027</p>
+        <p class="optionNote buildInfo">Build v3060</p>
 
         <h3>Sound mixer</h3>
         <p class="optionNote">Adjust the overall game mix. Individual sound-effect and music-track audition trims are available in the local development tab.</p>
@@ -322,6 +322,13 @@
           <h3>Self-test</h3>
           <p class="optionNote">Boots a throwaway save five times, then steps every board job, story mission, Black Contract, diversion and the simulator, draws every enemy and world type, and checks the written text. Opens in a new tab and takes about half a minute. Your campaign is not touched.</p>
           <div class="devTemplateTester"><button type="button" onclick="window.open(location.pathname+'?selftest','_blank')">Run self-test</button></div>
+
+          <h3>Station tour</h3>
+          <p class="optionNote">A handover at every network's own station in turn: Free Traders depot, OSD picket fort, the Resolute, QuickBite dispatch, Helix biolab and a Red Jackal dead drop. No rewards.</p>
+          <div class="devTemplateTester"><div class="devTemplateActions"><button id="devStationTour" type="button">Launch station tour</button></div><span id="devStationTourStatus" class="devTemplateStatus" aria-live="polite"></span></div>
+
+          <h3>Display</h3>
+          <div class="devTemplateTester"><label class="devCheck"><input id="devShowFps" type="checkbox" data-vector-ignore><span>Show FPS (ground assault)</span></label></div>
 
           <h3>Template mission tester</h3>
           <p class="optionNote">Generate and launch one real mission template with an explicitly selected faction. DEV template tests do not alter credits, XP, reputation, equipment or the public contract board.</p>
@@ -575,6 +582,9 @@
 <script src="system-scenario.js"></script>
 <script src="system-asteroid-wreck.js"></script>
 <script src="system-free-traders-depot.js"></script>
+<script src="system-osd-fort.js"></script>
+<script src="system-quickbite-hub.js"></script>
+<script src="system-jackal-drop.js"></script>
 <script src="system-carrier-intercept.js"></script>
 <script src="system-taco-beacon.js"></script>
 <script src="helix-biolab.js"></script>
@@ -587,6 +597,7 @@
 <script src="environment-corridor.js"></script>
 <script src="environment-canyon.js"></script>
 <script src="environment-sites.js"></script>
+<script src="environment-surface-tiles.js"></script>
 
 <!-- Core engine controllers -->
 <script src="core-world.js"></script>

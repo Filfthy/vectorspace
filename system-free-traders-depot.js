@@ -30,7 +30,7 @@ function buildFreeTradersFreightDepotMesh(){
     for(let x=-2.45;x<=2.46;x+=.7)line(P.slice(1).map(([z,y])=>{const k=1.012;return[x,-1+(y+1)*k,z*k]}));
   });
   // Corrugation on the flat front wall, broken round the bays, the fascia and the terminal.
-  const frontProtected=[{x0:-2.28,x1:-1.22,y0:-.86,y1:.04},{x0:-.94,x1:.18,y0:-.86,y1:.04},{x0:.43,x1:1.53,y0:-.86,y1:.04},{x0:-.84,x1:.84,y0:.04,y1:.66},{x0:1.80,x1:2.52,y0:-.22,y1:.35},{x0:2.05,x1:2.27,y0:-.70,y1:-.54}];
+  const frontProtected=[{x0:-2.28,x1:-1.22,y0:-.86,y1:.04},{x0:-.94,x1:.18,y0:-.86,y1:.04},{x0:.43,x1:1.53,y0:-.86,y1:.04},{x0:-.84,x1:.84,y0:.04,y1:.66},{x0:1.80,x1:2.52,y0:-.22,y1:.35},{x0:1.95,x1:2.37,y0:-.88,y1:-.56}];
   mark(C.y,()=>{for(let x=-2.45;x<=2.46;x+=.35){let spans=[[-.94,.65]];
     for(const r of frontProtected){if(x<r.x0||x>r.x1)continue;const next=[];for(const[a,b]of spans){if(r.y1<=a||r.y0>=b){next.push([a,b]);continue}if(r.y0>a+.001)next.push([a,Math.min(b,r.y0)]);if(r.y1<b-.001)next.push([Math.max(a,r.y1),b])}spans=next}
     for(const[a,b]of spans)if(b-a>.025)line([[x,a,-1.615],[x,b,-1.615]])}});
@@ -38,11 +38,11 @@ function buildFreeTradersFreightDepotMesh(){
   const bay=(cx,w,h)=>{mark(C.w,()=>rect(cx-w/2,-.82,cx+w/2,-.82+h,-1.635));mark(C.y,()=>{rect(cx-w/2+.09,-.73,cx+w/2-.09,-.13,-1.646);line([[cx,-.73,-1.648],[cx,-.13,-1.648]])})};
   bay(-1.75,1.02,.82);bay(-.38,1.05,.82);bay(.98,1.02,.82);
   // Logo fascia and the exterior terminal (same places as before; the controller uses them).
-  mark(C.w,()=>{box(-.78,.08,-1.705,.78,.63,-1.615);box(1.84,-.18,-1.785,2.48,.31,-1.615);line([[2.16,-.18,-1.80],[2.16,-.43,-1.66]])});
+  mark(C.w,()=>{box(-.78,.08,-1.705,.78,.63,-1.615);box(1.84,-.18,-1.785,2.48,.31,-1.615)});   /* v3049: no strut under the terminal (Dave: that line sticking out can go) */
   mark(C.c,()=>rect(1.93,-.08,2.39,.21,-1.797));
   // v3003: the cargo intake hatch below the terminal, sized for one case. Its doors are
   // drawn by the controller so they can open. The mesh carries only the frame.
-  mark(C.c,()=>{rect(2.09,-.665,2.23,-.572,-1.625);rect(2.08,-.675,2.24,-.562,-1.62)});
+  mark(C.c,()=>{rect(2.00,-.83,2.32,-.61,-1.625);rect(1.99,-.84,2.33,-.60,-1.62)});
   // Roof: a pipe run along the crown, two round tanks, a radar dome, radiator fins, mast and dishes.
   mark(C.w,()=>{
     m.loft([ringX(-2.3,1.47,.35,.09,.09,8),ringX(2.3,1.47,.35,.09,.09,8)],true,true);
@@ -136,7 +136,7 @@ function buildOsdPicketMesh(kind='picket'){
     for(const x of[-2.1,-1.05,0,1.05,2.1].filter(x=>Math.abs(x)>.01))line(P.slice(1,7).map(([z,y])=>[x,y*1.006,z*1.006]));
   });
   // Front-wall panel seams, broken round the bay, the fascia, the terminal and the hatch.
-  const protect=[{x0:-1.08,x1:1.08,y0:-1.0,y1:.02},{x0:-.62,x1:.62,y0:.02,y1:.72},{x0:1.80,x1:2.52,y0:-.22,y1:.35},{x0:2.05,x1:2.27,y0:-.70,y1:-.54}];
+  const protect=[{x0:-1.08,x1:1.08,y0:-1.0,y1:.02},{x0:-.62,x1:.62,y0:.02,y1:.72},{x0:1.80,x1:2.52,y0:-.22,y1:.35},{x0:1.95,x1:2.37,y0:-.88,y1:-.56}];
   const cut=(spans,a0,a1,b0,b1)=>{const out=[];for(const[a,b]of spans){if(b1<=a||b0>=b){out.push([a,b]);continue}if(b0>a+.001)out.push([a,Math.min(b,b0)]);if(b1<b-.001)out.push([Math.max(a,b1),b])}return out};
   mark(C.c,()=>{
     for(const x of(cruiser?[-5.6,-4.1,-2.6,-1.3,1.3,2.62]:[-2.45,-1.75,-1.3,1.3,1.75,2.62])){let s=[[-.88,.6]];for(const r of protect)if(x>=r.x0&&x<=r.x1)s=cut(s,0,0,r.y0,r.y1);for(const[a,b]of s)if(b-a>.03)line([[x,a,-1.612],[x,b,-1.612]])}
@@ -146,8 +146,8 @@ function buildOsdPicketMesh(kind='picket'){
   mark(C.w,()=>{rect(-1.0,-.94,1.0,-.04,-1.63);rect(-.92,-.86,.92,-.12,-1.638);line([[0,-.86,-1.64],[0,-.12,-1.64]])});
   mark(C.y,()=>{for(let x=-.88;x<.8;x+=.16)line([[x,-.86,-1.642],[x+.08,-.78,-1.642],[x+.16,-.86,-1.642]])});
   // Fascia with the OSD emblem, the exterior terminal and its strut, the intake hatch frame.
-  mark(C.w,()=>{box(-.56,.06,-1.70,.56,.70,-1.615);box(1.84,-.18,-1.785,2.48,.31,-1.615);line([[2.16,-.18,-1.80],[2.16,-.43,-1.66]])});
-  mark(C.c,()=>{rect(1.93,-.08,2.39,.21,-1.797);rect(2.09,-.665,2.23,-.572,-1.625);rect(2.08,-.675,2.24,-.562,-1.62)});
+  mark(C.w,()=>{box(-.56,.06,-1.70,.56,.70,-1.615);box(1.84,-.18,-1.785,2.48,.31,-1.615)});   /* v3049: no strut under the terminal (Dave: that line sticking out can go) */
+  mark(C.c,()=>{rect(1.93,-.08,2.39,.21,-1.797);rect(2.00,-.83,2.32,-.61,-1.625);rect(1.99,-.84,2.33,-.60,-1.62)});
   mark(C.w,()=>surfaceLogoEdges(m,'security',.56,0,.38,-1.712));
   if(cruiser){
     // The bridge aft: stepped armour with a window band, the sensor mast and its beacon.
@@ -195,13 +195,37 @@ function buildOsdPicketMesh(kind='picket'){
   return{name:'OSD Picket Station 01',v:m.v,e:m.e,faces:m.faces,edgeColors};
 }
 
+// v3047: how far, and which way, a point in a station's own units is inside one solid shape
+// (with margin m), as the shortest push that puts it back on the surface. null when outside.
+function solidPush(s,L,m){
+  if(s.box){const d=[0,1,2].map(i=>L[i]-s.box[i]),pen=[0,1,2].map(i=>s.h[i]+m-Math.abs(d[i]));if(pen.some(p=>p<=0))return null;
+    const i=pen.indexOf(Math.min(...pen)),p=[0,0,0];p[i]=Math.sign(d[i]||1)*pen[i];return p}
+  if(s.cyl){const dx=L[0]-s.cyl[0],dz=L[2]-s.cyl[1],r=Math.hypot(dx,dz),pr=s.r+m-r,pd=L[1]-(s.y0-m),pu=(s.y1+m)-L[1];if(pr<=0||pd<=0||pu<=0)return null;
+    if(pr<=Math.min(pd,pu)){const k=r>1e-4?pr/r:0;return[dx*k||pr,0,dz*k]}return[0,pd<pu?-pd:pu,0]}
+  if(s.ring){const r=Math.hypot(L[0],L[2]),pin=r-(s.r0-m),pout=(s.r1+m)-r,dy=L[1]-s.y,pv=s.hy+m-Math.abs(dy);if(pin<=0||pout<=0||pv<=0)return null;
+    const k=r>1e-4?1/r:0;if(Math.min(pin,pout)<=pv){const a=pin<pout?-pin:pout;return[L[0]*k*a,0,L[2]*k*a]}return[0,Math.sign(dy||1)*pv,0]}
+  if(s.tube){const dy=L[1]-s.y,dz=L[2]-s.z,r=Math.hypot(dy,dz),pr=s.r+m-r,pa=L[0]-(s.x0-m),pb=(s.x1+m)-L[0];if(pr<=0||pa<=0||pb<=0)return null;
+    if(pr<=Math.min(pa,pb)){const k=r>1e-4?pr/r:0;return[0,dy*k||pr,dz*k]}return[pa<pb?-pa:pb,0,0]}
+  if(s.sphere){const d=[L[0]-s.sphere[0],L[1]-s.sphere[1],L[2]-s.sphere[2]],r=v3len(d),pr=s.r+m-r;if(pr<=0)return null;const k=r>1e-4?pr/r:0;return[d[0]*k||pr,d[1]*k,d[2]*k]}
+  return null
+}
+// Move a station (pos, s, rot) so the drone ends up pushed out by `push` (station units).
+function moveOutOfSolid(st,push,shiftFn){
+  if(!st)return;const w=[0,1,2].reduce((v,i)=>v3add(v,v3scale(rotate([[1,0,0],[0,1,0],[0,0,1]][i],st.rot),push[i]*st.s)),[0,0,0]);
+  shiftFn([w[0],w[1],w[2]])   // the station moves by -w, so the drone is +w further out
+}
+// v3049 (Dave: the delivery hatch is very different in size to the terminal): the hatch is now
+// .30 by .20, near the terminal screen's .44 by .27 (it was .14 by .09).
+const DEPOT_GEO=Object.freeze({terminal:[2.16,.065,-1.815],hatch:[2.16,-.72,-1.63],rest:[2.16,-.73,-1.555],nav:[0,0,-2.40],marker:[0,1.20,-2.40],
+  display:{z:-1.804,left:1.94,right:2.38,bottom:-.07,top:.20},door:{x0:2.01,x1:2.31,y0:-.82,y1:-.62,z:-1.627,back:-1.50}});
 class FreeTradersDepotController{
   constructor(){this.reset()}
   reset(){
     this.active=false;this.stage=null;this.state='idle';this.t=0;this.stateT=0;this.depot=null;this.mesh=null;
     this.turnRate=0;this.transferT=0;this.dataPackets=[];this.dataSpawnT=0;this.dataDraining=false;
     this.holdT=0;this.turnT=0;this.turnStart=null;this.clearDistance=0;this.navPulse=0;
-    this.hatchOpen=0;this.cargoT=0;this.cargoBasis=null
+    this.hatchOpen=0;this.cargoT=0;this.cargoBasis=null;
+    this.solidPrev=null;this.solidFree=undefined;this.fortPrev=null;this.fortFree=undefined;this.laneIn=false
   }
   // v3003 (Dave: you pick up cargo, you should be ending at a cargo hatch). A physical case
   // goes in through the intake hatch below the terminal. Data is uploaded at the terminal.
@@ -237,10 +261,14 @@ class FreeTradersDepotController{
     if(!this.depot||!p)return null;const q=rotate([p[0]*this.depot.s,p[1]*this.depot.s,p[2]*this.depot.s],this.depot.rot);
     return[this.depot.x+q[0],this.depot.y+q[1],this.depot.z+q[2]]
   }
-  terminalPoint(){return this.cargoMode()?this.hatchPoint():this.localToWorld([2.16,.065,-1.815])}
-  hatchPoint(){return this.localToWorld([2.16,-.6185,-1.63])}
+  // v3041: where the terminal, the intake hatch and the nav points sit on this station, in local
+  // units. The freight depot (and the Resolute) use these; the OSD picket fort has its own
+  // (system-osd-fort.js).
+  geo(){return DEPOT_GEO}
+  terminalPoint(){return this.cargoMode()?this.hatchPoint():this.localToWorld(this.geo().terminal)}
+  hatchPoint(){return this.localToWorld(this.geo().hatch)}
   // where the case comes to rest, inside the hatch
-  cargoRestPoint(){return this.localToWorld([2.16,-.645,-1.555])}
+  cargoRestPoint(){return this.localToWorld(this.geo().rest)}
   terminalNormal(){return v3norm(rotate([0,0,-1],this.depot?.rot||[0,0,0]))}
   terminalUp(){return v3norm(rotate([0,1,0],this.depot?.rot||[0,0,0]))}
   terminalStopPoint(){
@@ -249,8 +277,8 @@ class FreeTradersDepotController{
   terminalStagePoint(){
     const p=this.terminalPoint(),n=this.terminalNormal(),d=Math.max(62,Number(this.stage?.terminalStageDistance)||82);return p?v3add(p,v3scale(n,d)):null
   }
-  depotNavPoint(){return this.localToWorld([0,0,-2.40])}
-  depotMarkerPoint(){return this.localToWorld([0,1.20,-2.40])}
+  depotNavPoint(){return this.localToWorld(this.geo().nav)}
+  depotMarkerPoint(){return this.localToWorld(this.geo().marker)}
   distanceTo(p){return p?Math.hypot(p[0]-shipX,p[1]-shipY,p[2]):Infinity}
   shiftDepot(delta){if(!this.depot||!delta)return;this.depot.x-=delta[0];this.depot.y-=delta[1];this.depot.z-=delta[2]}
   moveWithPlayer(dt){
@@ -258,11 +286,62 @@ class FreeTradersDepotController{
   }
   alignTo(point,dt,maxRate=1.25){return steerExteriorAutopilot(this,point,dt,maxRate)}
   beginTerminalApproach(){
-    if(!this.active)return false;this.state='terminalApproach';this.stateT=0;this.turnRate=0;inputX=inputY=aimX=aimY=0;spaceYawVel=spacePitchVel=0;
+    if(!this.active)return false;this.state='terminalApproach';this.stateT=0;this.turnRate=0;this.laneIn=false;inputX=inputY=aimX=aimY=0;spaceYawVel=spacePitchVel=0;
     // v2170: hand over at the speed the drone was already flying, so the autopilot does
     // not open with a dead stop.
     ensureSpaceOrientation();this.autoVel=v3scale(spaceForward,OPEN_SPACE_CRUISE);
     laserBurstRemaining=0;endLaserTrigger();say(`AUTOPILOT · ${this.dockLabel()}`,.68);return true
+  }
+  // v3044 (Dave: the picket autopilot guided me in sideways through the gate). Stations with a
+  // lane or a ring in front of their stop point (the OSD fort, QuickBite dispatch) are entered
+  // in two legs: first to a point straight out from the stop point on its axis, then straight
+  // in. The first leg does not stop, so the drone flows on into the lane.
+  flyLane(dt,look,stop,out=48){
+    const n=this.terminalNormal(),entry=stop&&n?v3add(stop,v3scale(n,out)):null,opts={smooth:true,maxSpeed:15,minSpeed:4.5,speedScale:1.9};
+    if(entry&&!this.laneIn){
+      updateExteriorTargetAutopilot(this,look,entry,d=>this.shiftDepot(d),dt,{...opts,minSpeed:9});
+      if(this.distanceTo(entry)<5)this.laneIn=true;return{arrived:false}
+    }
+    return updateExteriorTargetAutopilot(this,look,stop,d=>this.shiftDepot(d),dt,opts)
+  }
+  // v3046 (Dave: make the other stations solid too). Every station is solid when flown by hand:
+  // simple shapes in the station's own units (stationSolids), checked each frame of the
+  // approach and nav legs. A hit puts the drone back where it was a frame ago, costs a shield
+  // (once per contact) and shakes the view. The OSD fort has its own, with the lane rules.
+  localOf(){const d=this.depot;if(!d)return null;const rel=[shipX-d.x,shipY-d.y,-d.z],ax=[rotate([1,0,0],d.rot),rotate([0,1,0],d.rot),rotate([0,0,1],d.rot)];return ax.map(a=>(rel[0]*a[0]+rel[1]*a[1]+rel[2]*a[2])/d.s)}
+  stationSolids(){
+    // v3051: the rebuilt Resolute: hull (prow taper aside), command tower, engine block
+    if(this.cruiser())return[{box:[-3.8,-.17,0],h:[3.2,.95,1.62]},{box:[.8,-.2,0],h:[1.8,.86,1.3]},{box:[4.0,-.2,0],h:[1.4,.66,.82]},{box:[6.6,-.15,0],h:[1.1,.42,.36]},{box:[-5.0,-.15,-2.35],h:[2.5,.5,.5]},{box:[-5.0,-.15,2.35],h:[2.5,.5,.5]},{box:[-1.5,.95,0],h:[4.9,.22,.58]}];   // v3052: the dagger Resolute
+    if(this.osd())return[];   // the fort does its own
+    // the freight hall (tanks and dome on its roof), and the two docked freighters on their arms
+    // (Dave: I also flew through the docked ship)
+    return[{box:[0,.05,.1],h:[3.35,1.45,1.82]},{box:[-4.12,-.26,.48],h:[.5,.34,1.52]},{box:[4.12,-.26,.48],h:[.5,.34,1.52]},{box:[-3.33,-.18,.56],h:[.34,.12,.12]},{box:[3.33,-.18,.72],h:[.34,.12,.12]}]
+  }
+  stationHit(L){return!!this.stationPush(L)}
+  // v3047 (Dave: flew round to the back wall and just juddered, stuck on it). Instead of putting
+  // the drone back where it was (which, flying on into the wall, pinned it there), it is pushed
+  // out to the surface by the shortest way, so it slides along and can turn away. Returns the
+  // push in station units, or null when clear.
+  stationPush(L){
+    const m=.06;let best=null;
+    const take=p=>{if(p&&(!best||v3len(p)<v3len(best)))best=p};
+    for(const s of this.stationSolids())take(solidPush(s,L,m));
+    return best
+  }
+  stationCollide(){
+    const L=this.localOf();if(!L)return;
+    const push=this.stationPush(L);if(!push){this.solidFree=(this.solidFree||0)+1;return}
+    moveOutOfSolid(this.depot,push,d=>this.shiftDepot(d));
+    shake=Math.max(shake||0,3);
+    if((this.solidFree??99)>12){this.solidFree=0;damage('STRUCTURE');shake=Math.max(shake||0,6);this.onStationBump?.()}
+    this.solidFree=0
+  }
+  // Only the marker at the mouth hands over to the autopilot, never the station's middle.
+  // The drone has to be out in front of the entrance and near its axis, not beside the lane.
+  laneCapture(){
+    const stop=this.terminalStopPoint(),n=this.terminalNormal();if(!stop||!n)return false;
+    const rel=v3sub([shipX,shipY,0],stop),along=rel[0]*n[0]+rel[1]*n[1]+rel[2]*n[2],lat=v3len(v3sub(rel,v3scale(n,along)));
+    return along>30&&along<130&&lat<34
   }
   updateTerminalApproach(dt){
     const stop=this.terminalStopPoint(),terminal=this.terminalPoint();if(!stop||!terminal)return;
@@ -321,12 +400,12 @@ class FreeTradersDepotController{
   update(dt){
     if(!this.active||mode!=='play')return;this.t+=dt;this.stateT+=dt;this.navPulse+=dt;
     if(this.state==='approach'){
-      this.moveWithPlayer(dt);const centre=this.depotNavPoint(),d=this.distanceTo(centre);
+      this.moveWithPlayer(dt);this.stationCollide();const centre=this.depotNavPoint(),d=this.distanceTo(centre);
       if(d<Math.max(150,Number(this.stage?.depotRevealRadius)||205)){this.state='terminalNav';this.stateT=0;say(this.osd()?`${this.cruiser()?'RESOLUTE':'PICKET'} CONTROL · CLEARED TO ${this.dockLabel()}`:`PROCEED TO ${this.dockLabel()}`,.78);SoundFX.objectiveComplete()}
       return
     }
     if(this.state==='terminalNav'){
-      this.moveWithPlayer(dt);const stage=this.terminalStagePoint(),centre=this.depotNavPoint(),d=Math.min(this.distanceTo(stage),this.distanceTo(centre));
+      this.moveWithPlayer(dt);this.stationCollide();const stage=this.terminalStagePoint(),centre=this.depotNavPoint(),d=Math.min(this.distanceTo(stage),this.distanceTo(centre));
       if(d<Math.max(58,Number(this.stage?.terminalCaptureRadius)||86))this.beginTerminalApproach();return
     }
     if(this.state==='terminalApproach'){this.updateTerminalApproach(dt);return}
@@ -346,7 +425,8 @@ class FreeTradersDepotController{
     if(!d.length)return null;d.sort((a,b)=>a-b);return d[(d.length/2)|0]
   }
   drawTerminalDisplay(){
-    if(!this.depot)return;const z=-1.804,left=1.94,right=2.38,bottom=-.07,top=.20;
+    // v3047 (Dave: I can see the terminal right through the wall): only from in front of its wall
+    if(!this.depot||!this.frontWallFacing())return;const{z,left,right,bottom,top}=this.geo().display;
     stationHack.drawLineDisplay((x,y)=>proj(this.localToWorld([x,y,z])),{left,right,bottom,top,alarm:false,time:this.t})
   }
   drawTransfer(){
@@ -360,10 +440,10 @@ class FreeTradersDepotController{
   }
   drawHatch(){
     if(!this.frontWallFacing())return;
-    const x0=2.09,x1=2.23,y0=-.665,y1=-.572,z=-1.627,q=clamp(this.hatchOpen,0,1);
+    const{x0,x1,y0,y1,z,back:bz}=this.geo().door,q=clamp(this.hatchOpen,0,1);
     if(q>.001){
       // the recess behind the doors, where the case comes to rest
-      const mouth=this.hatchQuad(x0,y0,x1,y1,z),back=this.hatchQuad(x0+.015,y0+.012,x1-.015,y1-.012,-1.50);
+      const ix=(x1-x0)*.107,iy=(y1-y0)*.13,mouth=this.hatchQuad(x0,y0,x1,y1,z),back=this.hatchQuad(x0+ix,y0+iy,x1-ix,y1-iy,bz);
       if(mouth.every(Boolean)&&back.every(Boolean)){
         ctx.fillStyle='#000';fillPoly(mouth);
         for(let i=0;i<4;i++)line(mouth[i].x,mouth[i].y,back[i].x,back[i].y,C.c,1,.66);
@@ -385,13 +465,8 @@ class FreeTradersDepotController{
   drawCargo(){
     const q=this.state==='cargoTransfer'?this.cargoProgress():1,target=this.cargoRestPoint(),origin=cameraPointToWorld([0,-.34,1.05]);if(!target)return;
     const w=[lerp(origin[0],target[0],q),lerp(origin[1],target[1],q),lerp(origin[2],target[2],q)],cp=proj(w);
-    if(this.state==='cargoTransfer'&&q>0&&q<.995&&cp){
-      // the same bowed cyan tractor waves as every other delivery, from the bottom of the view
-      const op={x:W*.5,y:viewH-4},dx=cp.x-op.x,dy=cp.y-op.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,px=-uy,py=ux,flow=(this.cargoT*.75)%1;
-      ctx.save();ctx.strokeStyle=C.c;ctx.lineWidth=VECTOR_LINE_WIDTH;ctx.globalAlpha=.70;
-      for(let i=0;i<7;i++){const t=.10+(((i/7)+flow)%1)*.82,cx=lerp(op.x,cp.x,t),cy=lerp(op.y,cp.y,t),half=lerp(8,Math.min(34,10+len*.055),t),bow=lerp(5,18,t);ctx.beginPath();ctx.moveTo(cx+px*half,cy+py*half);ctx.quadraticCurveTo(cx+ux*bow,cy+uy*bow,cx-px*half,cy-py*half);ctx.stroke()}
-      ctx.restore()
-    }
+    // v3045: the shared tractor beam (engine.js)
+    if(this.state==='cargoTransfer'&&q>0&&q<.995&&cp)drawTractorBeam(cp,this.cargoT,{size:cp.k*.51*2.2});
     const b=this.cargoBasis||[cameraVectorToWorld([1,0,0]),cameraVectorToWorld([0,1,0]),cameraVectorToWorld([0,0,1])],sx=.51,sy=.11,sz=.35;
     const mesh={v:courierFixtureBoxMesh.v.map(v=>{const lx=v[0]*sx,ly=v[1]*sy,lz=v[2]*sz;return[b[0][0]*lx+b[1][0]*ly+b[2][0]*lz,b[0][1]*lx+b[1][1]*ly+b[2][1]*lz,b[0][2]*lx+b[1][2]*ly+b[2][2]*lz]}),e:courierFixtureBoxMesh.e,faces:courierFixtureBoxMesh.faces};
     drawMesh({type:'depotCargo',x:w[0],y:w[1],z:w[2],s:1,mx:1,my:1,mz:1,rot:[0,0,0]},mesh,q>=.995?C.y:C.c,.98)

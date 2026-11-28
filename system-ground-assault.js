@@ -1395,7 +1395,7 @@ class GroundAssaultController{
     if(!this.active||mode!=='play'||phase!=='surface')return;
     this.drawAltitude();
     // The frame timer is a development readout (v1350: ?dev=1 only).
-    if(typeof DEV_MODE!=='undefined'&&DEV_MODE){ctx.font='400 8px Consolas,monospace';ctx.textAlign='left';ctx.strokeStyle=C.g;ctx.strokeText(`FPS ${Math.round(1000/Math.max(1,gaPerf.gap))} · FRAME ${gaPerf.gap.toFixed(1)} MS · JS ${gaPerf.js.toFixed(1)} MS`,12,26);}
+    if(typeof DEV_MODE!=='undefined'&&DEV_MODE&&globalThis.devShowFps){ctx.font='400 8px Consolas,monospace';ctx.textAlign='left';ctx.strokeStyle=C.g;ctx.save();ctx.textAlign='center';ctx.textBaseline='bottom';ctx.strokeText(`FPS ${Math.round(1000/Math.max(1,gaPerf.gap))} · FRAME ${gaPerf.gap.toFixed(1)} MS · JS ${gaPerf.js.toFixed(1)} MS`,W*.5,viewH-10);ctx.restore();}   // v3039: bottom centre, it sat on top of the place label
     if(this.pounceWarn>0&&Math.sin(this.t*18)>-.3){ctx.font='400 12px Consolas,monospace';ctx.textAlign='center';ctx.strokeStyle=C.m;ctx.strokeText('POUNCE',W*.5,viewH*.2+(this.arcWarn>0?16:0));ctx.textAlign='left'}
     if(this.variant==='factory'){
       this.drawTesla();

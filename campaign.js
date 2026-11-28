@@ -942,9 +942,13 @@ class CampaignController {
     // at a depot handoff ends at the OSD picket station instead.
     // v3005 (Dave: randomly sent to either for OSD space work): the picket station or the
     // battlecruiser Resolute, an even chance.
-    const osdPicket=faction==='security'&&(template.sections||[]).some(s=>s?.type==='free_traders_depot_terminal');
-    const osdFacility=osdPicket?(Math.random()<.5?'osdCruiser':'osd'):null;
-    const destination=osdPicket?(osdFacility==='osdCruiser'?'the OSD battlecruiser Resolute':'the OSD picket station'):String(brief?.destination||this.templateChoice(pack.destinations,defaults.destination||'Contract Destination')||defaults.destination||'Contract Destination'),cargo=this.templateChoice(pack.cargo,defaults.cargo||'sealed cargo'),targetGroup=String(brief?.target||defaults.target||'hostile group'),motive=String(brief?.motive||''),situation=String(brief?.situation||''),targetProfile=String(brief?.profile||'standard'),title=this.templateChoice(brief?.titles||pack.titles,template.id||'Contract');
+    // v3042: QuickBite work that ends at a depot ends at QuickBite's own dispatch hub.
+    const depotJob=(template.sections||[]).some(s=>s?.type==='free_traders_depot_terminal');
+    // v3043: Helix work goes to the Helix orbital biolab's specimen intake, Jackal work to a
+    // dead drop on a derelict freighter. Only Free Traders work still ends at the freight depot.
+    const osdPicket=faction==='security'&&depotJob,qbHub=faction==='quickbite'&&depotJob,helixLab=faction==='helix'&&depotJob,jackalDrop=faction==='jackals'&&depotJob;
+    const osdFacility=osdPicket?(Math.random()<.5?'osdCruiser':'osd'):(qbHub?'quickbite':(jackalDrop?'jackals':null));
+    const destination=helixLab?'the Helix orbital biolab':jackalDrop?'a quiet locker on a derelict freighter':qbHub?'the QuickBite dispatch hub':osdPicket?(osdFacility==='osdCruiser'?'the OSD battlecruiser Resolute':'the OSD picket fort'):String(brief?.destination||this.templateChoice(pack.destinations,defaults.destination||'Contract Destination')||defaults.destination||'Contract Destination'),cargo=this.templateChoice(pack.cargo,defaults.cargo||'sealed cargo'),targetGroup=String(brief?.target||defaults.target||'hostile group'),motive=String(brief?.motive||''),situation=String(brief?.situation||''),targetProfile=String(brief?.profile||'standard'),title=this.templateChoice(brief?.titles||pack.titles,template.id||'Contract');
     const textVars={...defaults,cargo,destination,target:targetGroup,motive,situation,profile:targetProfile,faction:this.factions[faction]?.name||faction,risk};
     const description=this.formatTemplateText(this.templateChoice(brief?.descriptions||pack.descriptions,'Complete the assigned contract.'),textVars);
     const sectionVars={...defaults,risk,cargo,destination,target:targetGroup,motive,situation,profile:targetProfile,faction};
@@ -976,7 +980,10 @@ class CampaignController {
     // physical case that goes in through the depot's cargo intake hatch.
     const cargoKind=/\b(logs?|reports?|records)\b/i.test(cargo||'')&&!/\b(case|bag|box|crate)\b/i.test(cargo||'')?'data':'cargo';
     for(const m of modules){
-      if(osdPicket&&m.type==='free_traders_depot_terminal')m.facility=osdFacility;
+      if((osdPicket||qbHub||jackalDrop)&&m.type==='free_traders_depot_terminal')m.facility=osdFacility;
+      if(jackalDrop&&m.type==='space_transit'&&/FREIGHT DEPOT/.test(String(m.hud||'')+String(m.message||'')))Object.assign(m,{message:'HEADING TO THE DEAD DROP',hud:'TO DEAD DROP'});
+      if(helixLab&&m.type==='space_transit'&&/FREIGHT DEPOT/.test(String(m.hud||'')+String(m.message||'')))Object.assign(m,{message:'HEADING TO HELIX BIOLAB',hud:'TO HELIX BIOLAB'});
+      if(qbHub&&m.type==='space_transit'&&/FREIGHT DEPOT/.test(String(m.hud||'')+String(m.message||'')))Object.assign(m,{message:'HEADING TO QUICKBITE DISPATCH',hud:'TO QUICKBITE HUB'});
       if(osdPicket&&m.type==='space_transit'&&/FREIGHT DEPOT/.test(String(m.hud||'')+String(m.message||'')))Object.assign(m,osdFacility==='osdCruiser'?{message:'HEADING TO THE RESOLUTE',hud:'TO RESOLUTE'}:{message:'HEADING TO OSD PICKET',hud:'TO OSD PICKET'});
       if(m.type==='urban_ground_pickup')m.cargoKind=cargoKind;
       if(m.type==='free_traders_depot_terminal'&&m.transferHud==='CARGO HANDOFF'){
@@ -984,6 +991,8 @@ class CampaignController {
         if(cargoKind==='data')Object.assign(m,{startMessage:'Upload the data at the depot terminal',transferMessage:`Uploading ${cargo}`,transferHud:'DATA UPLOAD',receivedHud:'DATA RECEIVED',completeVoice:'dataTransferComplete'});
       }
     }
+    // v3043: Helix deliveries go in through the biolab's specimen intake (helix-biolab.js).
+    if(helixLab){const i=modules.findIndex(x=>x.type==='free_traders_depot_terminal');if(i>=0)modules[i]=this.helixIntakeModule(modules[i],cargoKind)}
     const reward=template.reward||{},roundPay=Math.max(1,Math.round(Number(reward.roundPay)||50)),fighterModule=modules.find(x=>x.type==='fighters'||x.type==='customs_drones'),asteroidModule=modules.find(x=>x.type==='asteroids');
     const fighterWork=fighterModule?Math.max(0,Number(fighterModule.target)||0)*(1.45+Math.max(0,Number(fighterModule.fighterHp)||12)*.36):0;
     const asteroidWork=asteroidModule?Math.max(0,Number(asteroidModule.target)||0):0;
@@ -991,7 +1000,7 @@ class CampaignController {
     const pay=Math.round((rawPay*this.contractPayMultiplier(risk))/roundPay)*roundPay;
     const xp=Math.round((Number(reward.baseXp)||0)+(Number(reward.xpPerRisk)||0)*risk+(Number(reward.xpRiskSquare)||0)*risk*risk+(Number(reward.xpPerFighterWork)||0)*fighterWork+(Number(reward.xpPerAsteroidWork)||0)*asteroidWork);
     const difficulty=risk<=1?1:(risk<=3?2:(risk<=5?3:5)),serial=(this.state.boardGeneration||0)*10+slot;
-    const routeEncounter=options?.noRouteEncounter?null:(globalThis.AgentXEncounters?.apply(this,{template,faction,risk,modules})||null);
+    const routeEncounter=(options?.noRouteEncounter||template.devOnly)?null:   /* v3046: DEV-only templates (the station tour) never get route encounters */ (globalThis.AgentXEncounters?.apply(this,{template,faction,risk,modules})||null);
     return{
       id:`proc_${Date.now().toString(36)}_${serial}_${((Math.random()*0xffffff)|0).toString(36)}`,
       faction,title,kind:'procedural',family:template.family||template.id,templateId:template.id,templateVersion:template.version||1,...(template.setting?{setting:template.setting}:{}),
@@ -3089,14 +3098,18 @@ class CampaignController {
     const drone=document.createElement('article');drone.className=`workshopCard bayDrone ${this.tierClass(frame.tier)}`;
     const ownedFrames=this.state.ownedFrames.map(id=>this.frames[id]).filter(Boolean).sort((a,b)=>a.tier-b.tier||a.price-b.price);
     const stats=this.droneStats();
-    drone.innerHTML=`<div class="bayHead"><div><h3>${frame.name}</h3><div class="missionFaction">${locked?'DEPLOYED · BAY LOCKED':'AT BASE · READY FOR FITTING'}</div></div><div class="bayFrames">${ownedFrames.map(f=>`<button type="button" data-frame-select="${f.id}" class="${this.tierClass(f.tier)} ${f.id===frame.id?'active':''}" ${locked?'disabled':''}>${f.id}</button>`).join('')}</div></div>
+    drone.innerHTML=`<div class="bayHead"><div><h3>${frame.name}</h3><div class="missionFaction">${locked?'DEPLOYED · BAY LOCKED':'AT BASE · READY FOR FITTING'}</div></div>${ownedFrames.length>1?`<button type="button" class="frameMenuBtn ${this.frameMenuOpen?'open':''}" data-frame-menu ${locked?'disabled':''} aria-expanded="${this.frameMenuOpen?'true':'false'}">FRAMES ${ownedFrames.length}<svg class="chev" viewBox="0 0 12 7" aria-hidden="true"><path d="M1 1 L6 6 L11 1"/></svg></button>`:''}</div>
+      ${this.frameMenuOpen&&!locked&&ownedFrames.length>1?`<div class="frameMenu">${ownedFrames.map(f=>`<button type="button" data-frame-select="${f.id}" class="frameRow ${this.tierClass(f.tier)} ${f.id===frame.id?'active':''}"><span>${f.name}</span><small>${f.bonusText||''}</small></button>`).join('')}</div>`:''}
       <div class="frameTrait">${frame.bonusText}</div>
       <div class="bayStats">${this.statRows(stats).map(([k,label,,text])=>`<div class="bayStat" data-stat="${k}"><span>${label}</span><b>${text}</b><i></i></div>`).join('')}</div>
       <div class="baySlotHead">WEAPON</div><div class="baySlots weaponSlot"></div>
       <div class="baySlotHead">CONSUMABLES <span>${cap>1?`MMB fires slot 1 · keys 1 to ${cap}`:'MMB or key 1 fires it'}</span></div><div class="baySlots consumableSlots"></div>
       <div class="baySlotHead">INTERNALS</div><div class="baySlots internalSlots"></div>
       <div class="bayRestock"></div>`;
-    drone.querySelectorAll('[data-frame-select]').forEach(b=>b.addEventListener('click',()=>this.selectFrame(b.dataset.frameSelect)));
+    // v3036 (Dave: with a lot of frames it becomes awkward): one FRAMES button opens a list of the
+    // owned frames (code, name, trait), however many there are. Picking one closes it.
+    drone.querySelector('[data-frame-menu]')?.addEventListener('click',()=>{this.frameMenuOpen=!this.frameMenuOpen;this.render()});
+    drone.querySelectorAll('[data-frame-select]').forEach(b=>b.addEventListener('click',()=>{this.frameMenuOpen=false;if(b.classList.contains('active'))this.render();else this.selectFrame(b.dataset.frameSelect)}));
     const slotBtn=(cls,key,item,label,sub,onClick,extra='')=>{
       const b=document.createElement('button');b.type='button';b.className=`baySlot ${cls}${item?' '+this.tierClass(item.tier):' empty'}${!onClick&&!locked?' static':''}`;b.disabled=locked;if(!onClick)b.tabIndex=-1;
       b.innerHTML=`<span class="baySlotKey">${key}</span><span class="baySlotIcon">${this.itemIcon(item?.id||null)}</span><span class="baySlotName">${label}</span><span class="baySlotSub">${sub}</span>${extra}`;
@@ -3319,10 +3332,27 @@ class CampaignController {
   // v3006 (Dave: it still went to the Free Traders depot). OSD contracts made before v3005,
   // waiting on the board or in a favour mail, still carry the depot route. Give them an OSD
   // destination when they launch, as a new contract would get (picket or Resolute at random).
+  // v3043: the Helix orbital biolab stage that replaces a depot handoff on Helix work.
+  helixIntakeModule(dep,cargoKind){
+    return{type:'helix_biolab_approach',label:'Helix Orbital Biolab',difficulty:dep?.difficulty||1,navDistance:720,navX:48,navY:-12,labScale:34,planetRadius:290,
+      revealRadius:220,hatchCaptureRadius:92,hatchStandOff:15.5,hatchOpenSeconds:.82,deliverySeconds:2.35,hatchCloseSeconds:.74,turnSeconds:1.78,clearDistance:58,
+      message:'PROCEED TO HELIX ORBITAL BIOLAB',hud:'HELIX BIOLAB',markerLabel:'HELIX BIOLAB',deliveryVoice:cargoKind==='data'?'dataTransferComplete':'helixSampleDelivered'}
+  }
   routeOldOsdDelivery(m){
-    if(!m||m.faction!=='security'||!m.templateId||!Array.isArray(m.modules))return;
+    if(!m||!m.templateId||!Array.isArray(m.modules))return;
     const dep=m.modules.find(s=>s?.type==='free_traders_depot_terminal');if(!dep||dep.facility)return;
-    const cruiser=Math.random()<.5,dest=cruiser?'the OSD battlecruiser Resolute':'the OSD picket station';
+    // v3042: QuickBite contracts from before the hub go to the hub too.
+    if(m.faction==='quickbite'){const dest='the QuickBite dispatch hub';dep.facility='quickbite';
+      for(const s of m.modules)if(s?.type==='space_transit'&&/FREIGHT DEPOT/.test(String(s.hud||'')+String(s.message||'')))Object.assign(s,{message:'HEADING TO QUICKBITE DISPATCH',hud:'TO QUICKBITE HUB'});
+      if(typeof m.description==='string')m.description=m.description.split(String(m.destination||'the Compact freight depot')).join(dest);m.destination=dest;return}
+    if(m.faction==='jackals'){const dest='a quiet locker on a derelict freighter';dep.facility='jackals';
+      for(const s of m.modules)if(s?.type==='space_transit'&&/FREIGHT DEPOT/.test(String(s.hud||'')+String(s.message||'')))Object.assign(s,{message:'HEADING TO THE DEAD DROP',hud:'TO DEAD DROP'});
+      if(typeof m.description==='string')m.description=m.description.split(String(m.destination||'the Compact freight depot')).join(dest);m.destination=dest;return}
+    if(m.faction==='helix'){const dest='the Helix orbital biolab',i=m.modules.indexOf(dep);m.modules[i]=this.helixIntakeModule(dep,dep.cargoKind);
+      for(const s of m.modules)if(s?.type==='space_transit'&&/FREIGHT DEPOT/.test(String(s.hud||'')+String(s.message||'')))Object.assign(s,{message:'HEADING TO HELIX BIOLAB',hud:'TO HELIX BIOLAB'});
+      if(typeof m.description==='string')m.description=m.description.split(String(m.destination||'the Compact freight depot')).join(dest);m.destination=dest;return}
+    if(m.faction!=='security')return;
+    const cruiser=Math.random()<.5,dest=cruiser?'the OSD battlecruiser Resolute':'the OSD picket fort';
     dep.facility=cruiser?'osdCruiser':'osd';
     for(const s of m.modules)if(s?.type==='space_transit'&&/FREIGHT DEPOT/.test(String(s.hud||'')+String(s.message||'')))Object.assign(s,cruiser?{message:'HEADING TO THE RESOLUTE',hud:'TO RESOLUTE'}:{message:'HEADING TO OSD PICKET',hud:'TO OSD PICKET'});
     if(typeof m.description==='string')m.description=m.description.split(String(m.destination||'the Compact freight depot')).join(dest);

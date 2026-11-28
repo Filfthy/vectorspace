@@ -178,6 +178,14 @@ P.setupStacks=function(){this.stacks=[];this.stackField=this.stackWorld()};
 P.stacksDress=function(){
   if(!this.stackField)return;
   const r=rng(Math.random()*4294967296),X=this.targetX,L=this.targetWorldZ;
+  for(let i=0;i<9;i++){const s=i%2?1:-1;this.stackGroup(X+s*(90+r()*110),-30+r()*(L+20),i%3===2,r)}
+  // Nothing grows inside a stack.
+  this.trees=this.trees.filter(t=>this.stacks.every(s=>Math.hypot(t.x-s.x,t.worldZ-s.worldZ)>s.foot+1.5))
+};
+// v3029: one group of stacks at (x,z), drawn from the random source r. Also used by the
+// endless land beyond the field (environment-surface-tiles.js). Returns the stacks it added.
+P.stackGroup=function(x,z,big,r){
+  const X=this.targetX,L=this.targetWorldZ,n0=this.stacks.length;
   const clearOf=(x,z,R)=>{
     if(Math.abs(x-X)<R+62||Math.hypot(x-X,z-L)<R+110||Math.hypot(x,z)<R+40)return false;
     if(this.sceneryReserved(x,z,R))return false;
@@ -198,9 +206,7 @@ P.stacksDress=function(){
     else if(t<.8){const R=(6+r()*4)*S;if(!clearOf(x,z,R*2.3))return;add('butte',x,z,R,4+r()*2,(15+r()*10)*S,1+r()*.3,r()*6.28)}
     else{if(!clearOf(x,z,14))return;for(let i=0,N=2+Math.floor(r()*2);i<N;i++)add('spire',x+(r()-.5)*16,z+(r()-.5)*16,1.4+r()*.9,3.5+r()*2,(12+r()*12)*S,1,0)}
   };
-  for(let i=0;i<9;i++){const s=i%2?1:-1;group(X+s*(90+r()*110),-30+r()*(L+20),i%3===2)}
-  // Nothing grows inside a stack.
-  this.trees=this.trees.filter(t=>this.stacks.every(s=>Math.hypot(t.x-s.x,t.worldZ-s.worldZ)>s.foot+1.5))
+  group(x,z,big);return this.stacks.slice(n0)
 };
 P.appendStacks=function(scene,{minDepth=-Infinity,maxDepth=Infinity}={}){
   const Y=this.groundY;

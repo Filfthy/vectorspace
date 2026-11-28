@@ -25,6 +25,41 @@ function surfaceShardMesh(sides,r,mid,top,lean){
 }
 const surfaceIceShardMesh=surfaceShardMesh(5,.62,1.55,2.55,.34);
 const surfaceCrystalMesh=surfaceShardMesh(6,.42,2.35,3.35,.08);
+// v3031 CRYSTAL FORMATIONS (Dave: crystal planets should not have trees, other crystal
+// formations instead). Every formation is built from pointed hexagonal prisms growing out of
+// the ground at an angle, solid (with faces) so they hide what stands behind them:
+//   cluster  a druse of four to seven crystals leaning out from one root
+//   obelisk  one great column with a couple of small ones at its foot
+//   fan      a ridge of crystals in a line, rising to the middle, all leaning one way
+//   burst    eight or so crystals radiating low and wide from a buried core
+// Each kind comes in a few seeded variants. tip is the height of the highest point (for the
+// glint) and reach how far the crystals spread (for collisions).
+const surfaceCrystalFormations=(()=>{
+  let seed=0x43525953;const r=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+  const prism=(m,base,dir,len,rad)=>{
+    const L=Math.hypot(...dir),d=dir.map(v=>v/L),up=Math.abs(d[1])<.9?[0,1,0]:[1,0,0];
+    const ux=[d[1]*up[2]-d[2]*up[1],d[2]*up[0]-d[0]*up[2],d[0]*up[1]-d[1]*up[0]],ul=Math.hypot(...ux),u=ux.map(v=>v/ul);
+    const w=[d[1]*u[2]-d[2]*u[1],d[2]*u[0]-d[0]*u[2],d[0]*u[1]-d[1]*u[0]],b=m.v.length,twist=r()*Math.PI;
+    for(const[t,k]of[[-.4,1],[len*.78,1]])for(let i=0;i<6;i++){const a=twist+i*Math.PI/3,c=Math.cos(a)*rad*k,sn=Math.sin(a)*rad*k;m.v.push([0,1,2].map(j=>base[j]+d[j]*t+u[j]*c+w[j]*sn))}
+    m.v.push([0,1,2].map(j=>base[j]+d[j]*len));const tip=b+12;
+    for(let i=0;i<6;i++){const j=(i+1)%6;m.faces.push([b+i,b+j,b+6+j,b+6+i],[b+6+i,b+6+j,tip]);m.e.push([b+6+i,b+6+j],[b+i,b+6+i],[b+6+i,tip])}
+    m.tip=Math.max(m.tip,base[1]+d[1]*len);m.reach=Math.max(m.reach,Math.hypot(base[0]+d[0]*len,base[2]+d[2]*len)+rad)
+  };
+  const make=fn=>{const m={v:[],e:[],faces:[],tip:0,reach:0};fn(m);return m};
+  const lean=(a,t)=>[Math.sin(t)*Math.cos(a),Math.cos(t),Math.sin(t)*Math.sin(a)];
+  const kinds={cluster:[],obelisk:[],fan:[],burst:[]};
+  for(let n=0;n<4;n++){
+    kinds.cluster.push(make(m=>{const k=4+Math.floor(r()*4);prism(m,[0,0,0],[0,1,0],2.6+r()*1.6,.36+r()*.1);
+      for(let i=1;i<k;i++){const a=i/k*Math.PI*2+r()*.6;prism(m,[Math.cos(a)*.3,0,Math.sin(a)*.3],lean(a,.25+r()*.45),1.1+r()*2.2,.2+r()*.14)}}));
+    kinds.obelisk.push(make(m=>{prism(m,[0,0,0],lean(r()*6.28,r()*.12),7+r()*4,.8+r()*.25);
+      for(let i=0,k=2+Math.floor(r()*2);i<k;i++){const a=r()*6.28;prism(m,[Math.cos(a)*1.1,0,Math.sin(a)*1.1],lean(a,.35+r()*.4),1.2+r()*1.6,.22+r()*.12)}}));
+    kinds.fan.push(make(m=>{const k=5+Math.floor(r()*3),tilt=.25+r()*.2;for(let i=0;i<k;i++){const u=i/(k-1)-.5,h=(1-Math.abs(u)*1.4)*(3.2+r()*1.4)+.6;
+      prism(m,[u*k*.62,0,(r()-.5)*.3],lean(0,tilt+u*.5),h,.24+r()*.1)}}));
+    kinds.burst.push(make(m=>{const k=7+Math.floor(r()*4);prism(m,[0,0,0],[0,1,0],1.4+r()*.8,.3);
+      for(let i=0;i<k;i++){const a=i/k*Math.PI*2+r()*.4;prism(m,[0,0,0],lean(a,.75+r()*.35),1.6+r()*1.8,.18+r()*.1)}}))
+  }
+  return kinds
+})();
 // v1480 VOLCANIC WORLDS. Some orange worlds are still volcanic: ash plains cut by glowing
 // fissures, cinder cones trailing smoke, clusters of basalt columns and a few charred
 // pines. Solid meshes (with faces) so they hide what stands behind them.
@@ -60,10 +95,11 @@ const SURVEY_TEXT=Object.freeze({
 // destination's own 'proceed to' line once the last is done. A line plays only if its
 // recording is in voices/ (see voice-requests.js); the text callouts are unchanged.
 const SURVEY_VOICE=Object.freeze({
-  survey:{intro:'flyTheSurveyPoints',got:'surveyPointLogged'},
+  // v3035 done: said instead of the last 'got' line on a field job, as the drone lifts off.
+  survey:{intro:'flyTheSurveyPoints',got:'surveyPointLogged',done:'surveyCompleteReadingsSent'},
   crash:{intro:'findTheCrashSites',got:'recorderRecovered'},
-  core:{intro:'coreSamplesDiveLow',got:'coreSampleTaken'},
-  relay:{intro:'resetTheRelayMasts',got:'relayBackOnline'}
+  core:{intro:'coreSamplesDiveLow',got:'coreSampleTaken',done:'allCoresTakenHeadingForTheDepot'},
+  relay:{intro:'resetTheRelayMasts',got:'relayBackOnline',done:'allRelaysOnlineLogsSent'}
 });
 // A relay mast: a tapering four-legged lattice tower with cross bracing and an antenna.
 // Lines only, so it hides nothing behind it.
@@ -276,7 +312,7 @@ class SurfaceDestinationApproachController {
     this.speed=22.0;this.navPulse=0;this.seed=0x504c4149;this.trees=[];this.survey=[];this.surveyIntro=null;this.beacon=null;this.chatter=null;this.skyline=[];this.forestBands=[];this.forestFront=[];this.treeHitCD=0;
     this.visibleTrees=[];this.visibleForestFront=[];
     this.baseCache=new WeakMap();this.finishing=false;this.finishT=0;this.entryRadius=36;
-    this.lastHandoff=null;this.keptAt=null;this.landKept=false;this.manualComplete=false;this.hills=null;this.marsh=null;this.stacks=[];this.stackField=false;this.rockFree=9;this.skimmers=[];this.gliders=[];this._critRocks=null
+    this.lastHandoff=null;this.keptAt=null;this.landKept=false;this.tiles=null;this._tileAt=null;this.outOfArea=false;this.areaEgg=false;this.liftT=0;this.lifted=false;this.manualComplete=false;this.hills=null;this.marsh=null;this.stacks=[];this.stackField=false;this.rockFree=9;this.skimmers=[];this.gliders=[];this._critRocks=null
   }
   rand(){this.seed=(Math.imul(this.seed,1664525)+1013904223)>>>0;return this.seed/4294967296}
   // Shared surface-object mechanism. Environments and missions submit discrete
@@ -322,7 +358,7 @@ class SurfaceDestinationApproachController {
     if(this.destination==='forest')this.buildForestBoundary();
     else if(this.destination==='canyon')this.buildCanyonBoundary();   // v3013: bluffs with the canyon mouth
     else if(this.destination==='swamp')this.buildSwampBoundary();
-    else if(this.destination==='bunker'||this.destination==='osd'){this.skyline.length=0;this.forestBands.length=0;this.forestFront.length=0}
+    else if(this.destination==='bunker'||this.destination==='osd'||this.destination==='field'){this.skyline.length=0;this.forestBands.length=0;this.forestFront.length=0}   // v3030: 'field', open plains, the job ends with a lift-off
     else this.buildSkyline()
   }
   // v2190 ROLLING PLAINS (as in the promo video). The ground rises and falls along the line
@@ -348,8 +384,11 @@ class SurfaceDestinationApproachController {
     const obj=[];for(const p of this.survey||[])obj.push([p.x+(p.off||0),p.worldZ,14,40]);if(this.beacon)obj.push([this.beacon.x,this.beacon.worldZ,14,40]);
     for(const t of this.stacks||[])obj.push([t.x,t.worldZ,t.foot+2,t.foot+20]);   // v3009: stacks stand on level ground
     for(const t of this.trees)if(t.feature==='crater'){const r0=1.5*t.s*Math.max(t.mx||1,t.mz||1)+2;obj.push([t.x,t.worldZ,r0,r0+14])}
+    // v3029 (Dave: always a tiny strip and then endless flat off to the sides). The land rolls
+    // everywhere now, not just in a band along the route: no edge, so the hills carry on
+    // however far the drone roams. The scenery comes in tiles (environment-surface-tiles.js).
     this.hills={ax,az,bx,bz,dx,dz,len,len2:len*len,obj,road:this.road||null,endFlat:osd?this.osdFlatRadius():(this.destination==='bunker'?55:40),band,amp:swamp?1.6:(osd?1.5:1),
-      minX:Math.min(ax,bx)-pad,maxX:Math.max(ax,bx)+pad,minZ:Math.min(az,bz)-pad,maxZ:Math.max(az,bz)+pad,memo:new Map()};
+      endless:true,minX:-1e9,maxX:1e9,minZ:-1e9,maxZ:1e9,memo:new Map()};
     // Scenery stands on the slopes (once, however often this runs).
     for(const t of this.trees){t.baseY??=t.y;t.hy=this.hillAt(t.x,t.worldZ);t.y=t.baseY+Math.max(0,t.hy-.25)}
     for(const t of this.forestFront||[]){t.baseY??=t.y;t.y=t.baseY+Math.max(0,this.hillAt(t.x,t.worldZ)-.25)}
@@ -401,7 +440,7 @@ class SurfaceDestinationApproachController {
   appendMarsh(scene){
     const m=this.marsh;if(!m?.rows)return;const t=this.navPulse||0,col=landingWorldColour();
     for(const row of m.rows){
-      const dz=row.wz-travel;if(dz<1.5||dz>212)continue;
+      const dz=row.wz-travel;if(Math.abs(dz)>212||Math.abs(row.x-shipX)>212)continue;
       const d=camPoint([row.x,row.y,dz])[2];if(d<=.5)continue;
       scene.push({z:d-.4,draw:()=>{
         ctx.save();ctx.lineWidth=VECTOR_LINE_WIDTH;ctx.strokeStyle=col;ctx.globalAlpha=clamp(.9-dz/300,.25,.78);ctx.beginPath();
@@ -416,9 +455,10 @@ class SurfaceDestinationApproachController {
   hillAt(x,wz){
     const h=this.hills;if(!h||x<h.minX||x>h.maxX||wz<h.minZ||wz>h.maxZ)return 0;
     const u=clamp(((x-h.ax)*h.dx+(wz-h.az)*h.dz)/h.len2,0,1),lx=h.ax+h.dx*u,lz=h.az+h.dz*u,dl=Math.hypot(x-lx,wz-lz);
-    const far=1-ease(clamp((dl-h.band[0])/h.band[1],0,1));if(far<=0)return 0;
+    const far=h.endless?1:1-ease(clamp((dl-h.band[0])/h.band[1],0,1));if(far<=0)return 0;
     const along=u*h.len,de=Math.hypot(x-h.bx,wz-h.bz);
-    let g=ease(clamp(along/50,0,1))*ease(clamp((de-h.endFlat)/50,0,1));if(g<=0)return 0;
+    // Level round the landing (a disc now the land carries on behind it too) and the destination.
+    let g=ease(clamp((h.endless?Math.hypot(x-h.ax,wz-h.az):along)/50,0,1))*ease(clamp((de-h.endFlat)/50,0,1));if(g<=0)return 0;
     for(const o of h.obj){const dx=x-o[0];if(dx>o[3]||dx<-o[3])continue;const d=Math.hypot(dx,wz-o[1]);if(d<o[3]){g*=ease(clamp((d-o[2])/(o[3]-o[2]),0,1));if(g<=0)return 0}}
     const r=h.road;if(r&&wz>r.z0-30&&wz<r.z1+30){const ax=Math.abs(x-r.x);if(ax<30){g*=ease(clamp((ax-6)/24,0,1));if(g<=0)return 0}}
     const n=.5*Math.sin(x*.034+wz*.011+.4)+.32*Math.sin(wz*.029-x*.019+1.3)+.2*Math.sin(x*.071+wz*.053+.7)+.18*Math.sin(x*.013-wz*.021+2.1);
@@ -429,7 +469,7 @@ class SurfaceDestinationApproachController {
   // A ground point with the hill under it, or null if it is behind the camera or so far
   // outside the view that it would project to a huge screen position.
   // Grid points repeat every frame and the ground does not change, so their heights are kept.
-  hillGrid(x,wz){const h=this.hills;if(!h)return 0;const k=x*65536+wz;let v=h.memo.get(k);if(v===undefined){v=this.hillAt(x,wz);h.memo.set(k,v)}return v}
+  hillGrid(x,wz){const h=this.hills;if(!h)return 0;if(h.memo.size>300000)h.memo.clear();const k=x*65536+wz;let v=h.memo.get(k);if(v===undefined){v=this.hillAt(x,wz);h.memo.set(k,v)}return v}
   hillPoint(x,wz){const q=camPoint([x,this.groundY+this.hillGrid(x,wz),wz-travel]);return q[2]>.5&&Math.abs(q[0])<q[2]*8?projectCam(q):null}
   hillLinePath(pts){let pen=false;for(const[x,wz]of pts){const p=this.hillPoint(x,wz);if(!p){pen=false;continue}if(pen)ctx.lineTo(p.x,p.y);else{ctx.moveTo(p.x,p.y);pen=true}}}
   // The whole grid, following the ground. Lines nowhere near the hills keep the cheap flat path.
@@ -458,17 +498,28 @@ class SurfaceDestinationApproachController {
     // a point off to the side or behind the camera still draws the rest of itself (before,
     // the whole run was dropped, so near hills often hid nothing and trees showed through).
     const h=this.hills;if(!h)return;const strip=4,grid=8,far=250,col=landingWorldColour(),CH=3;
-    const xs=[];for(let x=Math.floor(h.minX/grid)*grid;x<=h.maxX;x+=grid)xs.push(x);
-    for(let wz=Math.floor((travel-6)/strip)*strip;wz<travel+far;wz+=strip){
-      if(wz+strip<h.minZ||wz>h.maxZ)continue;
-      const a=xs.map(x=>this.hillGrid(x,wz)),b=xs.map(x=>this.hillGrid(x,wz+strip)),raised=k=>Math.max(a[k],a[k+1],b[k],b[k+1])>.05;
-      for(let i=0;i<xs.length-1;){
-        if(!raised(i)){i++;continue}
-        let j=i;while(j<xs.length-1&&raised(j)&&j-i<CH)j++;
-        const run=xs.slice(i,j+1),mx=(run[0]+run[run.length-1])/2,d=camPoint([mx,this.groundY+this.hillAt(mx,wz+strip/2),wz+strip/2-travel])[2];
-        if(d>.5&&d>minDepth&&d<=maxDepth){const w0=wz,w1=wz+strip;
+    // v3029: with the land endless, the pieces come from a window round the drone (it can face
+    // any way), and only those inside the view are built, so it costs about what the band did.
+    // v3032 (Dave: glitchy crater, trees too): the rows of pieces always run across the view.
+    // Facing mostly along x they are built in rows of constant x instead of constant z, so a
+    // piece is never long along the line of sight. (a runs along a row, b steps between rows.)
+    const fx=Math.sin(viewYaw),fz=Math.cos(viewYaw),sideways=Math.abs(fx)>Math.abs(fz);
+    const P=sideways?(a,b)=>[b,a]:(a,b)=>[a,b],ac=sideways?travel:shipX,bc=sideways?shipX:travel;
+    const hg=(a,b)=>this.hillGrid(...P(a,b)),hp=(a,b)=>this.hillPoint(...P(a,b));
+    const as=[];for(let a=Math.floor((ac-far)/grid)*grid;a<=ac+far+grid;a+=grid)as.push(a);
+    for(let b=Math.floor((bc-far)/strip)*strip;b<bc+far;b+=strip){
+      const seen=k=>{const[x,z]=P((as[k]+as[k+1])/2,b+strip/2),rx=x-shipX,rz=z-travel,ahead=rx*fx+rz*fz,side=Math.abs(rx*fz-rz*fx);return ahead>-8&&side<ahead*1.3+16&&rx*rx+rz*rz<far*far};
+      const raised=k=>Math.max(hg(as[k],b),hg(as[k+1],b),hg(as[k],b+strip),hg(as[k+1],b+strip))>.05;
+      for(let i=0;i<as.length-1;){
+        if(!seen(i)||!raised(i)){i++;continue}
+        let j=i;while(j<as.length-1&&seen(j)&&raised(j)&&j-i<CH)j++;
+        // Sorted by its farthest corner, not its middle: anything standing on a piece must be
+        // drawn after it, or the piece paints over the foot of a tree or a crater on its far side.
+        const run=as.slice(i,j+1),a0=run[0],a1=run[run.length-1],dc=(a,bb)=>{const[x,z]=P(a,bb);return camPoint([x,this.groundY+this.hillGrid(x,z),z-travel])[2]};
+        const dMid=dc((a0+a1)/2,b+strip/2),d=Math.max(dMid,dc(a0,b),dc(a1,b),dc(a0,b+strip),dc(a1,b+strip));
+        if(dMid>.5&&d>minDepth&&d<=maxDepth){const w0=b,w1=b+strip;
           scene.push({z:d,draw:()=>{
-            const back=run.map(x=>this.hillPoint(x,w1)),front=run.map(x=>this.hillPoint(x,w0));
+            const back=run.map(a=>hp(a,w1)),front=run.map(a=>hp(a,w0));
             ctx.save();ctx.lineWidth=VECTOR_LINE_WIDTH;
             for(let s0=0;s0<run.length;){
               if(!back[s0]||!front[s0]){s0++;continue}
@@ -530,6 +581,14 @@ class SurfaceDestinationApproachController {
       // throws up a tall white plume every few seconds. Never an obstacle.
       if(world==='ice'&&this.rand()<.12){const s=.9+this.rand()*.5;
         this.trees.push({kind:'rock',feature:'geyser',noHit:true,geyser:true,ph:this.rand()*20,period:5+this.rand()*4,mesh:surfaceCraterMesh,x,y:this.groundY+.02,worldZ:wz,s,rot:[0,this.rand()*Math.PI*2,0],col:C.w,mx:1,my:.8,mz:1,hit:false});return}
+      if(world==='crystal'){
+        // v3031: a formation instead of a lone spire. Mostly clusters and fans, now and then a
+        // burst, and here and there an obelisk standing over the field.
+        const roll=this.rand(),kind=roll<.38?'cluster':roll<.66?'fan':roll<.9?'burst':'obelisk',list=surfaceCrystalFormations[kind],mesh=list[Math.floor(this.rand()*list.length)];
+        const s=scale*(kind==='obelisk'?.9+this.rand()*.5:.8+this.rand()*.55);if(this.sceneryReserved(x,wz,Math.max(1.5,mesh.reach*s)))return;
+        const tint=this.rand();
+        this.trees.push({kind:'rock',feature:'crystal',mesh,x,y:this.groundY-.05*s,worldZ:wz,s,rot:[0,this.rand()*Math.PI*2,0],col:tint<.72?C.c:(tint<.9?C.m:C.w),mx:1,my:1,mz:1,hit:false,hitR:mesh.reach*s*.7,hitTop:mesh.tip*s,glintY:mesh.tip});return
+      }
       const crystal=world==='crystal',mesh=crystal?surfaceCrystalMesh:surfaceIceShardMesh;
       const mx=.78+this.rand()*.42,my=.72+this.rand()*.74,y=this.groundY-.10*scale*my;
       this.trees.push({kind:'rock',feature:world,mesh,x,y,worldZ:wz,s:scale,rot:[(this.rand()-.5)*.24,this.rand()*Math.PI*2,(this.rand()-.5)*.24],col:crystal?C.c:C.w,mx,my,mz:mx,hit:false})
@@ -549,21 +608,15 @@ class SurfaceDestinationApproachController {
     const addFeature=(x,wz,scale)=>{if(world==='arid')addRock(x,wz,scale*1.05);else if(world==='wet')addReed(x,wz,scale);else if(world==='volcanic')addVolcanic(x,wz,scale);else addShard(x,wz,scale)};
     // v1520: a moon's plains are pocked with impact craters, their rims kept below flying
     // height so they are scenery, never obstacles. (Called after the clumps, below.)
-    this.addMoonCraters=()=>{
-      if(rockMode||swamp||planetLandingBody!=='moon')return;
-      const col=landingWorldColour();
-      for(let n=0,tries=0;n<22&&tries<120;tries++){
-        const big=this.rand()<.25,s=big?7+this.rand()*6:2.2+this.rand()*3.2,x=this.targetX+(this.rand()-.5)*300,wz=-30+this.rand()*(this.routeLength+80);
-        if(Math.abs(x-this.targetX)<14&&Math.abs(wz-this.targetWorldZ)<40)continue;if(this.sceneryReserved(x,wz,s*1.6))continue;n++;
-        const my=Math.min(1,1.4/(.3*s));
-        this.trees.push({kind:'rock',feature:'crater',noHit:true,mesh:surfaceCraterMesh,x,y:this.groundY+.02,worldZ:wz,s,rot:[0,this.rand()*Math.PI*2,0],col,mx:1,my,mz:.9+this.rand()*.2,hit:false})
-      }
-    };
+    // v3037 (Dave: craters even when they are not involved in the mission). Moons no longer get
+    // decorative craters: a crater looks just like a core site, so the only craters are the core
+    // sites themselves (buildSurvey). Kept as a no-op for the callers.
+    this.addMoonCraters=()=>{};
     const addClump=(centreX,centreWZ,count,xSpread,zSpread,baseScale=1,allowSingles=false)=>{
       for(let i=0;i<count;i++){
         const x=centreX+(this.rand()-.5)*xSpread,wz=centreWZ+(this.rand()-.5)*zSpread;
         if(rockMode)addRock(x,wz,baseScale*(.86+this.rand()*.46));
-        else if(world!=='temperate'&&this.rand()<SURFACE_WORLD_MIX[world])addFeature(x,wz,baseScale*(.86+this.rand()*.40));
+        else if(world==='crystal'||(world!=='temperate'&&this.rand()<SURFACE_WORLD_MIX[world]))addFeature(x,wz,baseScale*(.86+this.rand()*.40));   // v3031: no trees on crystal worlds
         else {
           const id=ids[Math.floor(this.rand()*ids.length)];
           addTree(id,x,wz,baseScale*(.88+this.rand()*.34))
@@ -571,9 +624,10 @@ class SurfaceDestinationApproachController {
       }
       if(allowSingles&&this.rand()<.18){
         const sx=centreX+(this.rand()<.5?-1:1)*(xSpread*.85+2+this.rand()*5),sz=centreWZ+(this.rand()-.5)*(zSpread*1.6),ss=baseScale*(.84+this.rand()*.26);
-        if(rockMode)addRock(sx,sz,ss);else if(world!=='temperate'&&this.rand()<SURFACE_WORLD_MIX[world])addFeature(sx,sz,ss);else addTree(ids[Math.floor(this.rand()*ids.length)],sx,sz,ss)
+        if(rockMode)addRock(sx,sz,ss);else if(world==='crystal'||(world!=='temperate'&&this.rand()<SURFACE_WORLD_MIX[world]))addFeature(sx,sz,ss);else addTree(ids[Math.floor(this.rand()*ids.length)],sx,sz,ss)
       }
     };
+    this._addClump=addClump;   // v3029: the endless land's tiles use it too
     const requestedClumps=Number(rockMode?(this.stage?.rockClumps??this.stage?.treeClumps):this.stage?.treeClumps);
     const clumps=clamp(Math.round(Number.isFinite(requestedClumps)?requestedClumps:9),0,18);
     if(clumps<=0)return;
@@ -629,7 +683,15 @@ class SurfaceDestinationApproachController {
     this.survey=[];this.surveyNagT=0;this.surveyMode=SURVEY_TEXT[mode]?mode:'survey';this.surveyCrash=crash;
     const count=clamp(Math.round(Number(n)||0),0,4);if(!count)return;
     for(let i=0;i<count;i++){
-      const u=.22+(.58*(i+.5)/count)+(this.rand()-.5)*.08,side=i%2?1:-1,p={x:this.targetX+side*(20+this.rand()*26),worldZ:this.routeLength*u,done:false};
+      // v3040 (Dave: survey points should be further apart). They used to sit 20 to 46 off the route
+      // and close together. Now 45 to 115 off it, either side, spread along the whole run and at
+      // least 110 apart, so the job is a sweep of the land rather than a short wiggle.
+      let p=null;
+      for(let tries=0;tries<24&&!p;tries++){
+        const u=.14+(.72*(i+.5)/count)+(this.rand()-.5)*.1,side=(i+(tries>12?1:0))%2?1:-1,q={x:this.targetX+side*(45+this.rand()*70),worldZ:this.routeLength*u,done:false};
+        if(this.survey.every(o=>Math.hypot(o.x-q.x,o.worldZ-q.worldZ)>=110)||tries===23)p=q
+      }
+      const side=Math.sign(p.x-this.targetX)||1;
       if(crash){const mesh=(typeof pickEnemyFighterMesh==='function'?pickEnemyFighterMesh():null)||routeDiversion?.CIV_MESH;if(mesh){p.kind='crash';p.mesh=mesh;p.s=3.2+this.rand()*.8;p.rot=[-.3-this.rand()*.15,this.rand()*Math.PI*2,-.45+this.rand()*.2];p.noLabel=true}}
       if(mode==='relay'){p.kind='relay';p.yaw=this.rand()*Math.PI*2;p.off=side*3.2}
       if(mode==='core')p.kind='core';
@@ -729,10 +791,18 @@ class SurfaceDestinationApproachController {
       {
       p.done=true;const total=this.survey.length,got=total-this.surveyLeft().length;
       const T=SURVEY_TEXT[this.surveyMode||'survey'];
-      if(typeof callout==='function')callout(got<total?T.got(got,total):T.done,1.8);
+      // v3040: a field job that ends here sends its readings by uplink; one with more to do
+      // (Core Samples, a physical case) heads for the depot.
+      const onward=typeof campaign!=='undefined'&&campaign.hasMoreStages?.(),sent=this.surveyMode==='relay'?'LOGS SENT':'READINGS SENT';
+      if(typeof callout==='function')callout(got<total?T.got(got,total):(this.destination==='field'?T.done.replace(/PROCEED TO DESTINATION$/,onward?'HEADING FOR THE DEPOT':sent):T.done),1.8);
       SoundFX.objectiveComplete?.();
       // Every one gets its line, the last too; then the destination's line queues after it.
-      this.playVoiceIf(SURVEY_VOICE[this.surveyMode||'survey']?.got,false);if(got>=total)this.playVoiceIf(this.proceedVoiceKey(),false)
+      // v3035 (Dave: no voice after all the samples): on a field job the last one says where the
+      // drone goes next instead (if that line is recorded, else the usual one).
+      const V=SURVEY_VOICE[this.surveyMode||'survey'];
+      if(got>=total&&this.destination==='field'&&V?.done&&audio?.hasVoice?.(V.done))this.playVoiceIf(V.done,true);
+      else this.playVoiceIf(V?.got,false);
+      if(got>=total&&this.destination!=='field')this.playVoiceIf(this.proceedVoiceKey(),false)
     }}
   }
   buildSkyline(){
@@ -798,16 +868,19 @@ class SurfaceDestinationApproachController {
     // either side of an opening only as wide as the swamp lane (half about 4.5), further
     // rows lining the lane, and a closing clump where the lane bends away, so the swamp
     // reads as one wall with a path cut into it.
-    const add=(id,x,wz,big=1)=>{
+    const add=(id,x,wz,big=1,nearOnly=false)=>{
       const accent=accents.includes(id),base=registry?.get?.(id)||(typeof alienSwampSceneryMesh==='function'?alienSwampSceneryMesh(id):null);if(!base)return;
       const scale=((accent?.98:1.18)+this.rand()*(accent?.42:.80))*big;
       const y=this.groundY-this.meshBaseY(base)*scale,obj={assetId:id,mesh:base,x,y,worldZ:wz,s:scale,rot:[0,this.rand()*Math.PI*2,0],col:resolvePaletteColor(base.singleColorKey)||C.g};
       if(String(id).startsWith('swampReed')){obj.my=1.65+this.rand()*.58;obj.mx=1.12+this.rand()*.20;obj.mz=1.0+this.rand()*.16}
+      if(nearOnly)obj.nearOnly=true;
       this.forestFront.push(obj)
     };
     const pick=(i,row)=>(i+row)%5===2?accents[(i+row)%accents.length]:reeds[(i*3+row)%reeds.length];
     for(let row=0;row<11;row++)for(const side of[-1,1])for(let i=0;i<(row<5?18:4);i++)
-      add(pick(i,row),this.targetX+side*(5.0+(row%3)*.3+i*2.9+this.rand()*1.2+(row%2)*1.4),this.targetWorldZ+4+row*5+this.rand()*2.5);
+      add(pick(i,row),this.targetX+side*(5.0+(row%3)*.3+i*2.9+this.rand()*1.2+(row%2)*1.4),this.targetWorldZ+4+row*5+this.rand()*2.5,1,row>=2);
+    // v3029: from far off the two front rows already read as a solid wall, so the rows behind
+    // them (nearOnly) are drawn only within 150, where the lane into the swamp shows.
     for(let row=0;row<3;row++)for(let i=-2;i<=2;i++)
       add(pick(i+2,row),this.targetX+i*2.7+(row%2)*1.3+this.rand()*.8,this.targetWorldZ+60+row*4.5+this.rand()*2,1.1);
   }
@@ -845,7 +918,7 @@ class SurfaceDestinationApproachController {
     // The survey instruction waits (up to six seconds) for any spoken line to clear.
     {const lines=(planetLandingBody==='moon'&&Math.random()<.5)?SURFACE_WORLD_CHATTER.moon:SURFACE_WORLD_CHATTER[this.worldKind||'temperate'],m=typeof campaign!=='undefined'?campaign.currentMission:null;
       this.chatter=(lines&&m&&!m.training&&!m.devGroundTest&&this.scenery!=='rocks'&&this.scenery!=='swamp'&&!this.survey?.length&&Math.random()<.7)?{text:lines[Math.floor(Math.random()*lines.length)],wait:7,delay:4.5}:null}
-    if(this.survey?.length)this.surveyIntro={text:SURVEY_TEXT[this.surveyMode||'survey'].intro(this.survey.length,this.destination==='forest'?'FOREST':(this.destination==='canyon'?'CANYON':'CITY')),wait:6};
+    if(this.survey?.length)this.surveyIntro={text:SURVEY_TEXT[this.surveyMode||'survey'].intro(this.survey.length,this.destination==='forest'?'FOREST':(this.destination==='canyon'?'CANYON':'CITY')).replace(this.destination==='field'?/ · THEN THE \w+$/:/^$/,''),wait:6};
     else if(this.destination==='swamp'){say('PROCEED TO SWAMP',.85);if(audio.hasVoice?.('proceedToSwamp'))audio.playVoice('proceedToSwamp',{once:false,priority:true})}
     else if(this.destination==='osd'){say('PROCEED TO OSD FACILITY',.85);this.playVoiceIf('proceedToOsdCompound',true)}
     else if(this.destination==='canyon'){say('PROCEED TO CANYON',.85);this.playVoiceIf('mesaAheadFlyTheCanyon',true)}
@@ -918,13 +991,23 @@ class SurfaceDestinationApproachController {
         if(t.feature==='cone'||t.feature==='basalt'){const mx=t.mx||1,R=(t.feature==='cone'?1.5:.8)*t.s*mx,d=Math.hypot(dx,dz);if(d>=R)continue;
           const h=t.feature==='cone'?1.5*t.s*(t.my||1)*(1-d/R):2.2*t.s*(t.my||1);if(shipY>=this.groundY+(t.hy||0)+h)continue;
           t.hit=true;this.treeHitCD=.82;damage('ROCK');if(mode==='dead')return;break}
-        const radius=.34+.34*t.s,top=this.groundY+(t.hy||0)+4.8*t.s;
-        if(Math.abs(dz)<1.15&&Math.abs(dx)<radius&&shipY<top){t.hit=true;this.treeHitCD=.82;damage(t.kind==='rock'?'ROCK':'TREE');if(mode==='dead')return;break}
+        const radius=t.hitR??(.34+.34*t.s),top=this.groundY+(t.hy||0)+(t.hitTop??4.8*t.s);
+        if((t.hitR?Math.hypot(dx,dz)<radius:Math.abs(dz)<1.15&&Math.abs(dx)<radius)&&shipY<top){t.hit=true;this.treeHitCD=.82;damage(t.kind==='rock'?'ROCK':'TREE');if(mode==='dead')return;break}
       }
     }
     this.updateSurvey(dt);this.updateBeacon();this.updateTraffic(dt);
     if(this.weather&&this.weatherIntro>0){this.weatherIntro-=dt;if(this.weatherIntro<=0&&!(typeof callout==='function'&&callout(this.weather.say,2.2)))this.weatherIntro=.5}
     const ch=this.chatter;if(ch){if(ch.delay>0)ch.delay-=dt;else{ch.wait-=dt;if(ch.wait<=0)this.chatter=null;else if(!(speechSubtitleT>0)&&typeof callout==='function'&&callout(ch.text,1.8))this.chatter=null}}
+    // v3030 (Dave: core samples sends me to the city, I do not know why). On a field job there
+    // is no destination: once every marker is done the drone climbs away from the plains and
+    // the job goes on to the depot with what it gathered.
+    if(this.destination==='field'){
+      if(this.survey?.length&&!this.surveyLeft().length){
+        this.liftT=(this.liftT||0)+dt;
+        if(this.liftT>2.2&&!this.lifted&&!audio.voicePlaying&&!audio.voiceQueue?.length){this.lifted=true;beginSurfaceExit({scene:'plains',continueMission:!!campaign.hasMoreStages?.()})}
+      }
+      return
+    }
     const d=this.distance();
     if(!this.finishing&&d<78&&this.surveyLeft?.().length){
       if(this.surveyNagT<=0&&typeof callout==='function'&&callout(SURVEY_TEXT[this.surveyMode||'survey'].nag(this.surveyLeft().length),1.6))this.surveyNagT=5;
@@ -1014,7 +1097,7 @@ class SurfaceDestinationApproachController {
         if(t.rock){const q=camPoint([t.x,t.y+6,t.worldZ-travel]),d=q[2];if(!(d>.3&&d<420&&this.treeWithinTurnMargin(q,t.R*3)))continue;
           scene.push({z:d,draw:()=>drawMesh({type:'canyonBluff',x:t.x,y:t.y,z:t.worldZ-travel,s:1,rot:[0,0,0],fadeZ:d*.35},t.mesh,C.o,clamp(1.06-d/560,.32,.92))});continue}
         const z=t.worldZ-travel,q=camPoint([t.x,t.y,z]),d=q[2];
-        if(!(d>.3&&d<390&&this.treeWithinTurnMargin(q,t.s)))continue;
+        if(!(d>.3&&d<(t.nearOnly?150:390)&&this.treeWithinTurnMargin(q,t.s)))continue;   // v3029: back rows only up close
         scene.push({z:d,draw:()=>drawLayeredForestTree({type:'forestApproachTree',assetId:t.assetId,x:t.x,y:t.y,z:t.worldZ-travel,s:t.s,rot:t.rot},t.mesh,t.assetId,.90)})
       }
       return scene
@@ -1045,6 +1128,7 @@ class SurfaceDestinationApproachController {
         if(sp&&sp.x>=0&&sp.x<=W&&sp.y>=0&&sp.y<=viewH){const r=5;line(sp.x,sp.y-r,sp.x+r,sp.y,C.c,1,.7);line(sp.x+r,sp.y,sp.x,sp.y+r,C.c,1,.7);line(sp.x,sp.y+r,sp.x-r,sp.y,C.c,1,.7);line(sp.x-r,sp.y,sp.x,sp.y-r,C.c,1,.7)}
       }
     }
+    if(!next&&this.destination==='field')return;
     const tx=next?next.x:this.targetX,twz=next?next.worldZ:this.targetWorldZ;
     const q=camPoint([tx,this.groundY+(next?3.2:6.8),twz-travel]);
     const p=q[2]>.2?projectCam(q):null,on=!!(p&&p.x>=0&&p.x<=W&&p.y>=0&&p.y<=viewH);
@@ -1261,7 +1345,7 @@ class SurfaceDestinationApproachController {
     // a trailing comment in v1710, leaving every spire's star on all the time.
     if(d>200)return;const cyc=((((this.navPulse||0)*.35+(t.x*.137+t.worldZ*.071))%3)+3)%3;
     if(cyc>.35)return;
-    const k=Math.sin(cyc/.35*Math.PI),tip=camPoint([t.x,t.y+3.2*t.s*(t.my||1),z]);if(tip[2]<=1)return;const p=projectCam(tip);if(!p)return;
+    const k=Math.sin(cyc/.35*Math.PI),tip=camPoint([t.x,t.y+(t.glintY??3.2)*t.s*(t.my||1),z]);if(tip[2]<=1)return;const p=projectCam(tip);if(!p)return;
     const r=(4+6*k)*clamp(1.4-d/200,.5,1.2);
     ctx.save();ctx.globalAlpha=k*.9;ctx.strokeStyle=C.w;ctx.lineWidth=VECTOR_LINE_WIDTH;ctx.beginPath();
     ctx.moveTo(p.x-r,p.y);ctx.lineTo(p.x+r,p.y);ctx.moveTo(p.x,p.y-r*1.4);ctx.lineTo(p.x,p.y+r*1.4);ctx.moveTo(p.x-r*.35,p.y-r*.35);ctx.lineTo(p.x+r*.35,p.y+r*.35);ctx.moveTo(p.x+r*.35,p.y-r*.35);ctx.lineTo(p.x-r*.35,p.y+r*.35);
@@ -1358,6 +1442,7 @@ class SurfaceDestinationApproachController {
     const label=this.destination==='bunker'?'BUNKER':(this.destination==='canyon'?'CANYON':this.destination==='forest'?'FOREST':(this.destination==='swamp'?'SWAMP':(this.destination==='osd'?'OSD':'CITY')));
     const left=this.surveyLeft?.().length||0;
     if(this.active&&left)return `${SURVEY_TEXT[this.surveyMode||'survey'].hud} ${this.survey.length-left}/${this.survey.length}`;
+    if(this.destination==='field')return this.active&&this.survey?.length?`${SURVEY_TEXT[this.surveyMode||'survey'].hud} ${this.survey.length}/${this.survey.length}`:'';   // v3030: no destination on a field job
     return this.active?`${label} ${Math.max(0,Math.round(this.distance()))}`:''
   }
 }

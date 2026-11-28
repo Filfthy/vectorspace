@@ -1088,15 +1088,8 @@ class RedJackalDeliveryController {
     const r=this.roomSpec();if(!r)return;
     const state=this.state==='turn'?{x:r.x,y:r.tableY+.13,z:r.tableZ-travel,beam:false,landed:true}:this.penthouseCargoState();if(!state)return;
     const cp=proj([state.x,state.y,state.z]);
-    if(state.beam&&cp){
-      // Same cyan bowed-wave tractor language as the asteroid food-delivery bay.
-      const origin=proj([shipX,shipY-.52,.52]);if(origin){
-        const dx=cp.x-origin.x,dy=cp.y-origin.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,px=-uy,py=ux,waves=7,flow=(this.deliveryT*.72)%1;
-        ctx.save();ctx.strokeStyle=C.c;ctx.lineWidth=VECTOR_LINE_WIDTH;ctx.globalAlpha=.68;
-        for(let i=0;i<waves;i++){const t=.10+(((i/waves)+flow)%1)*.82,cx=lerp(origin.x,cp.x,t),cy=lerp(origin.y,cp.y,t),half=lerp(8,Math.min(34,10+len*.055),t),bow=lerp(5,18,t);ctx.beginPath();ctx.moveTo(cx+px*half,cy+py*half);ctx.quadraticCurveTo(cx+ux*bow,cy+uy*bow,cx-px*half,cy-py*half);ctx.stroke()}
-        ctx.restore()
-      }
-    }
+    // v3045: the shared tractor beam (engine.js)
+    if(state.beam&&cp)drawTractorBeam(cp,this.deliveryT,{size:cp.k*.5*1.02*2.2});
     drawMesh({type:'jackalCargo',x:state.x,y:state.y,z:state.z,s:.5,mx:1.02,my:.20,mz:.70,rot:[0,0,0]},courierFixtureBoxMesh,state.landed?C.y:C.c,.98)
   }
   updatePickupPackets(dt){
@@ -1123,16 +1116,8 @@ class RedJackalDeliveryController {
     const q=this.state==='pickupHold'?this.pickupCargoProgress:0;
     const start=[r.x,r.tableY+.14,r.tableZ-travel],end=[shipX,shipY-.34,1.05];
     const x=lerp(start[0],end[0],q),y=lerp(start[1],end[1],q),zz=lerp(start[2],end[2],q),cp=proj([x,y,zz]);
-    if(this.state==='pickupHold'&&q>0&&q<.995&&cp){
-      // Pickup is the exact inverse of delivery: bowed cyan wavefronts originate at
-      // the moving cargo and run TOWARDS dashboard/player height.
-      const receiver=proj([shipX,shipY-.34,.62]);if(receiver){
-        const dx=receiver.x-cp.x,dy=receiver.y-cp.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,px=-uy,py=ux,flow=(this.pickupT*.72)%1;
-        ctx.save();ctx.strokeStyle=C.c;ctx.lineWidth=VECTOR_LINE_WIDTH;ctx.globalAlpha=.68;
-        for(let i=0;i<7;i++){const t=.10+(((i/7)+flow)%1)*.82,cx=lerp(cp.x,receiver.x,t),cy=lerp(cp.y,receiver.y,t),half=lerp(8,Math.min(34,10+len*.055),t),bow=lerp(5,18,t);ctx.beginPath();ctx.moveTo(cx+px*half,cy+py*half);ctx.quadraticCurveTo(cx+ux*bow,cy+uy*bow,cx-px*half,cy-py*half);ctx.stroke()}
-        ctx.restore()
-      }
-    }
+    // v3045: the shared tractor beam (engine.js); a pickup, so the waves run from the cargo to the drone
+    if(this.state==='pickupHold'&&q>0&&q<.995&&cp)drawTractorBeam(cp,this.pickupT,{inbound:true,size:cp.k*.5*1.02*2.2});
     drawMesh({type:'pickupCargo',x,y,z:zz,s:.5,mx:1.02,my:.22,mz:.70,rot:[0,0,0]},courierFixtureBoxMesh,q>=.995?C.c:C.y,.96)
   }
   drawNavigation(){

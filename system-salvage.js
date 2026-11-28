@@ -622,41 +622,9 @@ const salvageRecovery={
     if(this.state==='pickup'&&this.pickupPhase==='tractor'&&this.captureStart){
       const seconds=Math.max(.8,Number(this.stage?.tractorSeconds)||2.15),q=ease(clamp(this.tractorT/seconds,0,1));
       if(q<.995){
-        // Recovery tractor presentation: a sparse, slower set of bowed wavefronts
-        // inside a truncated torch-beam envelope. The implied beam sides should be
-        // straight if imagined between wave endpoints; only the individual fronts
-        // themselves are bowed.
+        // v3045: the shared tractor beam (engine.js); a pickup, so the waves run inward
         const cargoCam=camPoint(w);
-        if(cargoCam&&cargoCam[2]>.78){
-          const waves=5,flow=(this.tractorT*.34)%1;
-          const pp=projectCam(cargoCam);if(pp){
-            const sourceX=W*.5;
-            const sourceY=viewH+Math.max(70,viewH*.18);
-            const destX=pp.x,destY=pp.y;
-            const nearHalf=8,farHalf=34;
-            ctx.save();ctx.strokeStyle=C.c;ctx.lineWidth=VECTOR_LINE_WIDTH;ctx.globalAlpha=.70;
-            for(let i=0;i<waves;i++){
-              // Pickup travels inward; wavefronts do the same. Their on-screen
-              // spacing compresses with distance toward the package.
-              const t=((((i/waves)-flow)%1+1)%1);
-              const tp=1-Math.pow(1-t,2.05);
-              const leftX=lerp(sourceX-nearHalf,destX-farHalf,tp);
-              const rightX=lerp(sourceX+nearHalf,destX+farHalf,tp);
-              const y=lerp(sourceY,destY,tp);
-              if(y<-40||y>viewH+60)continue;
-              const x=(leftX+rightX)*.5;
-              const half=(rightX-leftX)*.5;
-              // Keep the bow shallow so the fronts read as slices through a beam,
-              // not as beam sides curving inward.
-              const bow=lerp(4,10,tp);
-              ctx.beginPath();
-              ctx.moveTo(leftX,y);
-              ctx.quadraticCurveTo(x,y-bow,rightX,y);
-              ctx.stroke()
-            }
-            ctx.restore()
-          }
-        }
+        if(cargoCam&&cargoCam[2]>.78)drawTractorBeam(cp,this.tractorT,{inbound:true,size:cp.k*.5*1.02*2.2});
       }
     }
     // Biological recovery is a substantial torn tissue/chitin fragment, NOT a

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tractor Beam Tuner</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;color:#0ff;font:16px Consolas,monospace;overflow:hidden}
+  #wrap{display:flex;height:100%}
+  #view{flex:1;position:relative}
+  canvas{display:block;width:100%;height:100%}
+  #panel{width:360px;overflow-y:auto;border-left:1px solid #0ff;padding:12px 14px;box-sizing:border-box}
+  h1{font-size:18px;margin:0 0 10px;color:#ff0;font-weight:normal}
+  h2{font-size:14px;margin:16px 0 6px;color:#ff0;font-weight:normal;border-bottom:1px solid #055}
+  .row{margin:8px 0}
+  .row label{display:flex;justify-content:space-between}
+  .row span{color:#fff}
+  input[type=range]{width:100%;accent-color:#0ff}
+  .chk{display:flex;gap:8px;align-items:center;margin:8px 0}
+  button{background:#000;color:#0ff;border:1px solid #0ff;font:15px Consolas,monospace;padding:6px 10px;margin:4px 4px 0 0;cursor:pointer}
+  button:hover{background:#033}
+  pre{white-space:pre-wrap;word-break:break-all;font-size:12px;color:#aff;border:1px solid #055;padding:8px}
+  .note{font-size:13px;color:#8cc}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="view"><canvas id="cv"></canvas></div>
+  <div id="panel">
+    <h1>Tractor beam tuner</h1>
+    <div class="note">The beam comes from the bay at the foot of the screen to the case. Drag the sliders, then press Copy values and paste them to Claude.</div>
+    <div id="sliders"></div>
+    <div class="chk"><input type="checkbox" id="inbound"><label for="inbound">Inbound (pickup, waves run down)</label></div>
+    <div class="chk"><input type="checkbox" id="animate" checked><label for="animate">Animate the case flying to the hatch</label></div>
+    <div class="chk"><input type="checkbox" id="showCase" checked><label for="showCase">Show case and hatch</label></div>
+    <button id="copy">Copy values</button><button id="reset">Reset</button>
+    <pre id="out"></pre>
+  </div>
+</div>
+<script>
+'use strict';
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+// name, label, min, max, step, default (the game's v3058 values where they exist)
+const DEFS=[
+  ['h','Beam',0,0,0,0],
+  ['base','Width at the bay (share of screen height)',0,.1,.002,.02],
+  ['spread','Spread (widening per pixel of reach)',0,1.2,.01,.45],
+  ['h','Bend',0,0,0,0],
+  ['bowNear','Bend near the bay (share of half width)',0,1,.01,.42],
+  ['bowFar','Bend at the case (share of half width)',0,1,.01,.42],
+  ['bowCurve','Bend change curve (1 = even)',.2,4,.05,1],
+  ['h','Waves',0,0,0,0],
+  ['spacing','Pixels of beam per wave',15,150,1,50],
+  ['maxWaves','Most waves',1,30,1,10],
+  ['bunch','Bunch towards the case (0 = even)',0,8,.1,0],
+  ['rate','Flow speed',0,3,.05,.9],
+  ['startT','Gap at the bay',0,.3,.01,.06],
+  ['endT','Gap at the case',0,.3,.01,.04],
+  ['h','Look',0,0,0,0],
+  ['lineW','Line width',.5,4,.1,1.3],
+  ['alpha','Brightness',.1,1,.01,.75],
+  ['h','Test scene',0,0,0,0],
+  ['farX','Hatch across (share of width)',.1,.9,.01,.5],
+  ['farY','Hatch height (share of height)',.05,.8,.01,.55],
+  ['progress','Case travel (when not animating)',0,1,.01,.5],
+  ['travelTime','Seconds per handover',1,10,.1,3],
+];
+const P={},inputs={};
+const saved=JSON.parse(localStorage.getItem('beamTuner')||'{}');
+const box=document.getElementById('sliders');
+for(const[k,label,min,max,step,def]of DEFS){
+  if(k==='h'){const h=document.createElement('h2');h.textContent=label;box.appendChild(h);continue}
+  P[k]=saved[k]??def;
+  const row=document.createElement('div');row.className='row';
+  row.innerHTML=`<label><b>${label}</b><span></span></label><input type="range" min="${min}" max="${max}" step="${step}">`;
+  const inp=row.querySelector('input'),val=row.querySelector('span');inp.value=P[k];val.textContent=P[k];
+  inp.addEventListener('input',()=>{P[k]=+inp.value;val.textContent=P[k];save()});
+  inputs[k]={inp,val,def};box.appendChild(row);
+}
+const chk=id=>document.getElementById(id);
+for(const id of['inbound','animate','showCase']){if(saved[id]!=null)chk(id).checked=saved[id];chk(id).addEventListener('change',save)}
+function save(){const s={...P};for(const id of['inbound','animate','showCase'])s[id]=chk(id).checked;localStorage.setItem('beamTuner',JSON.stringify(s));writeOut()}
+function writeOut(){
+  const keys=DEFS.filter(d=>d[0]!=='h'&&!['farX','farY','progress','travelTime'].includes(d[0])).map(d=>d[0]);
+  document.getElementById('out').textContent='Beam values:\n'+keys.map(k=>`${k}=${P[k]}`).join('\n');
+}
+document.getElementById('copy').onclick=()=>{navigator.clipboard?.writeText(document.getElementById('out').textContent);document.getElementById('copy').textContent='Copied';setTimeout(()=>document.getElementById('copy').textContent='Copy values',1200)};
+document.getElementById('reset').onclick=()=>{for(const k in inputs){P[k]=inputs[k].def;inputs[k].inp.value=P[k];inputs[k].val.textContent=P[k]}save()};
+writeOut();
+
+// The beam, built the same way as the game's drawTractorBeam, with every number on a slider.
+function drawBeam(ob,target,time,inbound,W,H){
+  const dx=target.x-ob.x,dy=target.y-ob.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,px=-uy,py=ux;
+  const waves=clamp(Math.round(len/P.spacing),1,P.maxWaves),flow=(time*P.rate)%1,base=H*P.base;
+  ctx.save();ctx.strokeStyle='#00FFFF';ctx.lineWidth=P.lineW;ctx.globalAlpha=P.alpha;
+  for(let i=0;i<waves;i++){
+    let u=((i/waves)+flow)%1;if(inbound)u=1-u;
+    // bunching: evenly spaced steps away from the eye look closer together further off
+    const b=P.bunch,s=b>0?u*(1+b)/(1+b*u):u;
+    const t=P.startT+s*(1-P.startT-P.endT);
+    const x=lerp(ob.x,target.x,t),y=lerp(ob.y,target.y,t),half=base+P.spread*t*len;
+    const bow=half*lerp(P.bowNear,P.bowFar,Math.pow(t,P.bowCurve));
+    ctx.beginPath();ctx.moveTo(x+px*half,y+py*half);ctx.quadraticCurveTo(x+ux*bow,y+uy*bow,x-px*half,y-py*half);ctx.stroke()
+  }
+  ctx.restore()
+}
+function resize(){const r=cv.parentElement.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;ctx.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',resize);resize();
+const t0=performance.now();
+function frame(now){
+  const W=cv.clientWidth,H=cv.clientHeight,time=(now-t0)/1000;
+  ctx.clearRect(0,0,W,H);
+  const ob={x:W*.5,y:H},far={x:W*P.farX,y:H*P.farY};
+  let q=chk('animate').checked?(time%P.travelTime)/P.travelTime:P.progress;
+  if(chk('inbound').checked&&chk('animate').checked)q=1-q;
+  // the case starts just above the bay and flies away into the hatch, shrinking with distance
+  const z=lerp(1,4,q),near={x:W*.5,y:H*.82};
+  const k=(1/z-1/4)/(1-1/4);   // 1 at the start, 0 at the hatch
+  const cpt={x:lerp(far.x,near.x,k),y:lerp(far.y,near.y,k)};
+  const caseW=H*.36/z,caseH=caseW*.45;
+  if(chk('showCase').checked){
+    const hw=H*.36/4*1.6,hh=hw*.55;
+    ctx.strokeStyle='#00FFFF';ctx.lineWidth=1;ctx.globalAlpha=.9;
+    ctx.strokeRect(far.x-hw,far.y-hh,hw*2,hh*2);ctx.strokeRect(far.x-hw*.9,far.y-hh*.88,hw*1.8,hh*1.76);
+    ctx.strokeStyle='#FFFF00';ctx.beginPath();ctx.moveTo(0,H*.97);ctx.lineTo(W,H*.99);ctx.stroke();
+    ctx.globalAlpha=1
+  }
+  if(q<.995)drawBeam(ob,cpt,time,chk('inbound').checked,W,H);
+  if(chk('showCase').checked){ctx.strokeStyle='#00FFFF';ctx.lineWidth=1.2;ctx.strokeRect(cpt.x-caseW/2,cpt.y-caseH/2,caseW,caseH);
+    ctx.beginPath();ctx.moveTo(cpt.x-caseW/2,cpt.y-caseH/2);ctx.lineTo(cpt.x-caseW/2+caseW*.08,cpt.y-caseH/2-caseH*.25);ctx.lineTo(cpt.x+caseW/2-caseW*.08,cpt.y-caseH/2-caseH*.25);ctx.lineTo(cpt.x+caseW/2,cpt.y-caseH/2);ctx.stroke()}
+  requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

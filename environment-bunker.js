@@ -902,15 +902,9 @@ const bunkerRaid={
   },
   drawOsdCargo(state=this.osdCargoState()){
     if(!state)return;const cp=proj(state.point);
-    if(state.beam&&cp){
-      const tractor=this.content.osdDelivery.tractor,origin=proj(cameraPointToWorld(tractor.beamOrigin));if(origin){
-        const dx=cp.x-origin.x,dy=cp.y-origin.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,px=-uy,py=ux,waves=tractor.waves,flow=(this.osdDeliveryT*tractor.flowRate)%1;
-        ctx.save();ctx.strokeStyle=C.c;ctx.lineWidth=VECTOR_LINE_WIDTH;ctx.globalAlpha=.68;
-        for(let i=0;i<waves;i++){const t=tractor.startFraction+(((i/waves)+flow)%1)*tractor.spanFraction,cx=lerp(origin.x,cp.x,t),cy=lerp(origin.y,cp.y,t),half=lerp(tractor.halfWidthStart,Math.min(tractor.halfWidthMax,tractor.halfWidthBase+len*tractor.halfWidthDistanceScale),t),bow=lerp(tractor.bowStart,tractor.bowEnd,t);ctx.beginPath();ctx.moveTo(cx+px*half,cy+py*half);ctx.quadraticCurveTo(cx+ux*bow,cy+uy*bow,cx-px*half,cy-py*half);ctx.stroke()}
-        ctx.restore()
-      }
-    }
     const dims=this.osdCargoDims||this.content.bunker.recoveryRoom.equipmentBox.dimensions;
+    // v3045: the shared tractor beam (engine.js)
+    if(state.beam&&cp)drawTractorBeam(cp,this.osdDeliveryT,{size:cp.k*.5*dims[0]*2.2});
     drawMesh({type:'osdCircuitryBox',x:state.point[0],y:state.point[1],z:state.point[2],s:.5,mx:dims[0],my:dims[1],mz:dims[2],rot:[0,0,0]},courierFixtureBoxMesh,state.landed?C.y:C.c,.98)
   },
   drawOsdFacility(){
@@ -1020,19 +1014,8 @@ const bunkerRaid={
   drawCircuitry(){
     const w=this.circuitryPoint();if(!w)return;
     const pickup=this.content.bunker.recoveryRoom.pickup,tractor=mode==='bunkerCircuitryPickup'&&this.pickupT>=pickup.tractorStart&&!this.circuitSecured;
-    if(tractor){
-      const pp=proj(w);if(pp){
-        const visual=pickup.tractorVisual,sourceX=W*.5,sourceY=viewH+Math.max(visual.sourceBottomMin,viewH*visual.sourceBottomFraction),waves=visual.waves,flow=((this.pickupT-pickup.tractorStart)*visual.flowRate)%1;
-        ctx.save();ctx.strokeStyle=C.c;ctx.lineWidth=VECTOR_LINE_WIDTH;ctx.globalAlpha=visual.alpha;
-        for(let i=0;i<waves;i++){
-          const t=((((i/waves)-flow)%1+1)%1),tp=1-Math.pow(1-t,visual.easePower),half=lerp(visual.halfWidthStart,visual.halfWidthEnd,tp);
-          const cx=lerp(sourceX,pp.x,tp),y=lerp(sourceY,pp.y,tp),bow=lerp(visual.bowStart,visual.bowEnd,tp);
-          if(y<visual.clipAbove||y>viewH+visual.clipBelow)continue;
-          ctx.beginPath();ctx.moveTo(cx-half,y);ctx.quadraticCurveTo(cx,y-bow,cx+half,y);ctx.stroke()
-        }
-        ctx.restore()
-      }
-    }
+    // v3045: the shared tractor beam (engine.js)
+    if(tractor){const pp=proj(w);if(pp)drawTractorBeam(pp,this.pickupT-pickup.tractorStart,{inbound:true,size:pp.k*.5*this.content.bunker.recoveryRoom.equipmentBox.dimensions[0]*2.2})}
     // The recovered circuitry is deliberately carried in an anonymous equipment
     // box.  Its significance is revealed by OSD analysis later; the player should
     // not be looking at a literal circuit-board diagram on the package itself.

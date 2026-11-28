@@ -157,6 +157,14 @@ class Game {
    const z=missionEndZoomProgress();
    inputX=moveToward(inputX,0,dt*7);inputY=moveToward(inputY,0,dt*7);
    viewYaw=moveToward(viewYaw,0,dt*3.8);viewPitch=moveToward(viewPitch,0,dt*3.8);viewRoll=moveToward(viewRoll,0,dt*4.6);
+   // v3060 (Dave: after the data transfer a bit of solar panel stayed on screen while the stars
+   // stretched). The station and its wreckage were never moved during the zoom, so they sat
+   // frozen. They now fall away behind the drone at the zoom's speed.
+   if(stationDelivery?.active&&phase==='space'){
+     ensureSpaceOrientation();const sp=OPEN_SPACE_CRUISE*lerp(1,40,z)*dt,d=[spaceForward[0]*sp,spaceForward[1]*sp,spaceForward[2]*sp];
+     if(salvageRecovery?.active)salvageRecovery.shiftStationRecoveryField(d);
+     else{stationDelivery.station.x-=d[0];stationDelivery.station.y-=d[1];stationDelivery.station.z-=d[2]}
+   }
    if(modeT>=MISSION_END_ZOOM_TIME){scenarioFlow.finishAfterDeparture();updateEffects(dt);return}
    updateEffects(dt);return
  }

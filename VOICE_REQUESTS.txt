@@ -449,3 +449,80 @@ Spoken text:
 
 Expected filename:
     allrecordersrecovered.mp3
+
+Spoken text:
+    You are leaving the area.
+
+Expected filename:
+    youareleavingthearea.mp3
+
+Spoken text:
+    Back in the area.
+
+Expected filename:
+    backinthearea.mp3
+
+Spoken text:
+    There really are no easter eggs this way.
+
+Expected filename:
+    therereallyarenoeastereggsthisway.mp3
+
+Spoken text:
+    All cores taken. Heading for the depot.
+
+Expected filename:
+    allcorestakenheadingforthedepot.mp3
+
+Spoken text:
+    Survey complete. Readings sent.
+
+Expected filename:
+    surveycompletereadingssent.mp3
+
+Spoken text:
+    All relays online. Fault logs sent.
+
+Expected filename:
+    allrelaysonlinefaultlogssent.mp3
+
+Spoken text:
+    Picket control. Enter the inspection lane. Weapons safe.
+
+Expected filename:
+    picketcontrolentertheinspectionlaneweaponssafe.mp3
+
+Spoken text:
+    Hold still for the security scan.
+
+Expected filename:
+    holdstillforthesecurityscan.mp3
+
+Spoken text:
+    Weapons safe near the picket.
+
+Expected filename:
+    weaponssafenearthepicket.mp3
+
+Spoken text:
+    Scan clear. Evidence hatch open.
+
+Expected filename:
+    scanclearevidencehatchopen.mp3
+
+Spoken text:
+    Scan clear. Uplink open.
+
+Expected filename:
+    scanclearuplinkopen.mp3
+
+
+
+
+
+
+Spoken text:
+    Picket control. Use the lane.
+
+Expected filename:
+    picketcontrolusethelane.mp3

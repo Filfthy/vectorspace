@@ -709,6 +709,11 @@ const devTemplateSelect=document.getElementById('devTemplateSelect');
 const devFactionSelect=document.getElementById('devFactionSelect');
 const devForceFollowup=document.getElementById('devForceFollowup');
 const devMissionCheat=document.getElementById('devMissionCheat');
+// v3039 (Dave: FPS should be off, maybe behind a dev switch): the frame-time readout shows only
+// when this DEV box is ticked. Remembered between sessions, off by default.
+const devShowFpsEl=document.getElementById('devShowFps');
+globalThis.devShowFps=DEV_MODE&&localStorage.getItem('vs_devShowFps')==='1';
+if(devShowFpsEl){devShowFpsEl.checked=globalThis.devShowFps;devShowFpsEl.addEventListener('change',()=>{globalThis.devShowFps=DEV_MODE&&devShowFpsEl.checked;localStorage.setItem('vs_devShowFps',devShowFpsEl.checked?'1':'0')})}
 const devLaunchTemplate=document.getElementById('devLaunchTemplate');
 const devRegenerateTemplate=document.getElementById('devRegenerateTemplate');
 const devContractPreview=document.getElementById('devContractPreview');
@@ -757,6 +762,15 @@ if(DEV_MODE){
   devTemplateSelect?.addEventListener('change',populateDevFactions);
   devFactionSelect?.addEventListener('change',generateDevTemplatePreview);
   devRegenerateTemplate?.addEventListener('click',generateDevTemplatePreview);
+  // v3043: the station tour, one handover at each network's own station (mission-templates.js).
+  document.getElementById('devStationTour')?.addEventListener('click',()=>{
+    const st=document.getElementById('devStationTourStatus');
+    if(campaign.currentMission||campaign.pendingMission){if(st)st.textContent='Finish or abandon the active/prepared mission first.';return}
+    const cheat=!!devMissionCheat?.checked;invulnerable=cheat;oneShotLasers=cheat;
+    const pre=campaign.makeDevTemplatePreview('station_tour','trade');
+    if(!pre||!campaign.launchDevTemplateTest('station_tour','trade',{mission:pre})){if(st)st.textContent='Could not launch the station tour.';return}
+    if(st)st.textContent=''
+  });
   devLaunchTemplate?.addEventListener('click',()=>{
     if(campaign.currentMission||campaign.pendingMission){if(devTemplateStatus)devTemplateStatus.textContent='Finish or abandon the active/prepared mission first.';return}
     const templateId=devTemplateSelect?.value||'',factionId=devFactionSelect?.value||'';
