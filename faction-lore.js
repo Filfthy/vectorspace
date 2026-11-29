@@ -132,7 +132,13 @@
     {after:'kudo3',gap:2,...L('After the factory',[
       'X. The factory is gone and the reports are filed. VOX is calling it a successful outcome, which is the phrase VOX uses for everything.',
       'I keep thinking about how long those machines waited out there, and how easy it was for somebody to wake them up. There will be other factories, and other people who go looking for them.',
-      'When they do, I would like it to be you I call. That is not a contract. It is just true.'])}
+      'When they do, I would like it to be you I call. That is not a contract. It is just true.'])},
+    // v3078: after the Custodian hunt (custodian-hunt.js). The one echo left.
+    {after:'custodian3',gap:2,...L('One more thing',[
+      'X. The vault log says the key has not answered anything since you brought it in. That is true.',
+      'Last night something answered on the same key anyway. Once, for two seconds, from nowhere VOX can place.',
+      'It may be an echo going round an old relay. The committee says it is. I have stopped asking the committee things.',
+      'I am not sending you anywhere. I just did not want to be the only one who knew.'])}
   ]};
   // v840: when standing with a network falls to Hostile (below -55), its contact writes
   // once, naming the enforcers that will now hunt X on other networks' routes. When it

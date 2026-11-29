@@ -131,6 +131,7 @@ const AgentXGhosts={
   live(){return typeof fighters==='undefined'?[]:fighters.filter(f=>f.ghost&&!f.dead&&!f.dying&&f.t>=0)},
   jammed(){
     if(typeof mode==='undefined'||mode!=='play'||phase!=='space')return false;
+    if(campaign.internalSum?.('jamProof')>0)return false;   // v3078: the Custodian Key
     return this.live().some(f=>f.ghost==='jammer'&&!f.g?.dormant&&Math.hypot(f.x-shipX,f.y-shipY,f.z)<this.JAM_RANGE)
   },
   noteJam(){if(this.jamCalloutT<=0&&typeof callout==='function'&&callout('LOCK JAMMED · DESTROY THE JAMMER',1.4))this.jamCalloutT=5},

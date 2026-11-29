@@ -215,7 +215,7 @@ class CampaignController {
     return d
   }
   packSize(item){if(!item||item.slot!=='consumable')return 0;return (Number(item.pack)||1)+(this.hasSkill('quartermaster')?1:0)+(Number(this.activeFrame().packBonus)||0)}
-  lockTimeMultiplier(){return (this.hasSkill('fastLock')?.5:1)*(Number(this.activeFrame().lockMult)||1)}
+  lockTimeMultiplier(){return (this.hasSkill('fastLock')?.5:1)*(Number(this.activeFrame().lockMult)||1)*this.internalProduct('lockMult')}
   lockHoldMultiplier(){return this.hasSkill('fastLock')?2:1}
   boltToleranceMultiplier(){return (this.hasSkill('pointDefence')?1.5:1)*(Number(this.activeFrame().boltTolMult)||1)*this.internalProduct('aimMult')*(Number(this.weaponItem().boltTolMult)||1)}
   // v430 market: a weapon's own numbers beside the fitted weapon's, so the families'
@@ -314,6 +314,7 @@ class CampaignController {
     const f=this.state.mailFlags||{},arc=(name,flags)=>({name,done:flags.filter(x=>f[x+'Done']).length,total:flags.length});
     return[arc('Mara Venn · VOX',['mara1','mara2','mara3']),arc('Kudo Shang · OSD',['kudo1','kudo2','kudo3']),arc('Corvella Pallis · Free Traders',['corvella1']),
       arc('Cassian Erivan-Snade · Red Jackals',['cassian1']),arc('Navira Derris · Helix',['helix1','helix2']),arc('Nyxo Malloc · QuickBite',['nyxo1','nyxo2']),
+      ...(globalThis.AgentXCustodianHunt?[arc(AgentXCustodianHunt.arcName,AgentXCustodianHunt.steps.map(s=>s.flag))]:[]),
       ...(globalThis.AgentXFactionContent?.chains||[]).map(c=>arc(c.arcName,c.steps.map(s=>s.flag).concat((globalThis.AgentXFactionContent.epilogues||[]).filter(e=>e.faction===c.faction).map(e=>e.flag))))]
   }
   achievementDefs(){
@@ -1610,7 +1611,7 @@ class CampaignController {
     const c=globalThis.AgentXStoryContent.contract(id);
     // Faction agent missions sit in the mid/late game, so their hostiles use the same
     // risk-band toughness as board contracts instead of the fixed early-story values.
-    if(c?.factionChain||c?.factionEpilogue){
+    if(c?.factionChain||c?.factionEpilogue||c?.voxHunt){
       const k=this.contractToughnessScale(c.risk);
       for(const m of c.modules||[])if(Number.isFinite(m.fighterHp)&&!m.toughnessScaled){m.fighterHp=Math.round(m.fighterHp*k);m.toughnessScaled=true}
     }
@@ -1933,6 +1934,8 @@ class CampaignController {
       if(rep<e.rep||lvl<e.level||since<5)continue;
       const mail=this.storyOfferMail(e.id);if(mail){flags[e.flag+'Offer']=true;this.enqueueMail(mail)}
     }
+    // v3078: Mara's Custodian hunt after the story (custodian-hunt.js)
+    globalThis.AgentXCustodianHunt?.evaluate(this);
     this.evaluateFactionLore()
   }
   completeFactionEpilogue(m){
@@ -2118,6 +2121,7 @@ class CampaignController {
     if(!m?.storyFlag)return;
     if(m.factionChain)return this.completeFactionStep(m);
     if(m.factionEpilogue)return this.completeFactionEpilogue(m);
+    if(m.voxHunt)return globalThis.AgentXCustodianHunt?.complete(this,m);
     const flags=this.state.mailFlags;
     if(m.storyFlag==='mara1'&&!flags.mara1Done){
       flags.mara1Done=true;flags.mara1CompletedAt=this.state.completed;

@@ -95,6 +95,8 @@ globalThis.AgentXCampaignContent={
     unique('ripper','Ripper','weapon','jackals','Red Jackal hand-built cannon. 5 damage per shot, triple damage to armour and structures. Three shots per burst.',
       {hud:'RIPPER',icon:'pulseLaser',family:'rail',damage:5,burstFixed:3,intervalMult:1.9,aimMult:.9,boltTolMult:.8,structureDamage:3,gunStyle:'R',sound:'railShot'});
     unique('fieldLattice','Field Lattice','internal','helix','Helix experimental field mesh. Every fighter you destroy restores 1 shield.',{hud:'LATTICE',icon:'shieldRecharger',killShield:1});
+    // v3078: the Custodian hunt's reward (custodian-hunt.js), a VOX copy of the Custodian key.
+    unique('custodianKey','Custodian Key','internal','vox','VOX copy of the Partition command key. Missile lock forms 40% faster, and ghost jammers cannot block it.',{hud:'KEY',icon:'targetingComputer',lockMult:.6,jamProof:1});
     unique('hotBox','Hot Box','internal','quickbite','QuickBite insulated stores pod. Each new mission stage adds one charge to every fitted consumable.',{hud:'HOT BOX',icon:'nanitePatch',stageRefill:1});
     // v2820 (Dave: a grade 5 reward for 100% standing with any network). Sent by the contact
     // the first time standing reaches 100. Faction-registered like the capstones: never sold,

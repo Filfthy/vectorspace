@@ -321,7 +321,9 @@ class AsteroidWreckMissionController {
   }
   nextDestination(){
     const m=campaign.currentMission,i=Number(campaign.currentStageIndex)||0;
-    const next=(m?.modules||[]).slice(i+1).find(s=>s?.type==='free_traders_depot_terminal'||s?.type==='helix_biolab_approach');
+    const next=(m?.modules||[]).slice(i+1).find(s=>s?.type==='free_traders_depot_terminal'||s?.type==='helix_biolab_approach'||s?.type==='station_approach');
+    // v3078: the Custodian hunt takes the listening log to a VOX comms centre
+    if(next?.type==='station_approach')return{voice:'proceedToVoxCommsCentre',message:'HEADING TO VOX COMMS CENTRE',hud:'TO VOX COMMS'};
     if(next?.type==='helix_biolab_approach')return{voice:'headingToHelixBiolab',message:'HEADING TO HELIX BIOLAB',hud:'TO HELIX BIOLAB'};
     return({
       jackals:{voice:'headingToDeadDrop',message:'HEADING TO THE DEAD DROP',hud:'TO DEAD DROP'},
