@@ -568,7 +568,9 @@ class SceneRenderer {
    }
    for(let k=0;k<4;k++){const p=pa[k],q=pa[(k+1)%4];line(p.x,p.y,q.x,q.y,rib.detail,.86,.78)}
  }
- const rb=relZ(reactorBoundaryWorld),eb=relZ(escapeBoundaryWorld);if(Number.isFinite(reactorBoundaryWorld)&&rb<34)drawTunnelBoundary(rb,C.y);if(Number.isFinite(escapeBoundaryWorld)&&eb<34)drawTunnelBoundary(eb,C.g)
+ // v3076 (Dave: the end of the reactor section could be seen through the walls). The section
+ // rings are drawn after the wall masking above, so they are clipped to the tunnel in front.
+ const rb=relZ(reactorBoundaryWorld),eb=relZ(escapeBoundaryWorld);if(Number.isFinite(reactorBoundaryWorld)&&rb<34)clipTunnelToDepth(rb,()=>drawTunnelBoundary(rb,C.y));if(Number.isFinite(escapeBoundaryWorld)&&eb<34)clipTunnelToDepth(eb,()=>drawTunnelBoundary(eb,C.g))
 }
   drawTrenchEntry(drawBase=true){
  const surf=-3.5,wall=trenchWall(),halfH=tunnelHalfH(),bx=entryBunkerX,z=entryBunkerZ();if(drawBase)drawSurface(0);
@@ -896,7 +898,10 @@ class SceneRenderer {
   }
   idle(){ctx.textAlign='center';ctx.strokeStyle=C.g;ctx.lineWidth=VECTOR_LINE_WIDTH;ctx.font=`400 ${clamp(W/34,24,36)}px Consolas,monospace`;ctx.strokeText('VECTOR SPACE',W*.5,viewH*.38);ctx.strokeStyle=C.w;ctx.lineWidth=VECTOR_LINE_WIDTH;ctx.font='400 14px Consolas,monospace';ctx.strokeText('VECTOR ASSAULT',W*.5,viewH*.47);ctx.strokeStyle=C.y;ctx.strokeText('PRESS START',W*.5,viewH*.56);ctx.textAlign='left'}
   hyperspace(){}
-  drawExitDoorStructure(){
+  // v3076 (Dave: the tunnel's end opening could be seen through the walls). The exit door is
+  // drawn after the tunnel, so it is clipped to the tunnel cross-sections in front of it.
+  drawExitDoorStructure(){const z=relZ(exitDoorWorld);if(!(z>.18&&z<58))return;clipTunnelToDepth(z,()=>this.drawExitDoorStructureUnclipped())}
+  drawExitDoorStructureUnclipped(){
  const wall=trenchWall(),halfH=tunnelHalfH(),z=relZ(exitDoorWorld);if(!(z>.18&&z<58))return;const c=tunnelCenter(z);
  const frame=[proj([c.x-wall*1.02,c.y-halfH,z]),proj([c.x+wall*1.02,c.y-halfH,z]),proj([c.x+wall*1.02,c.y+halfH,z]),proj([c.x-wall*1.02,c.y+halfH,z])];
  const doorW=wall*.82,doorH=halfH*.82,open=groundAssault?.factoryTunnel?.()?1:clamp((28-z)/15,0,1),openW=lerp(.04,doorW,open),openH=lerp(.04,doorH,open);
@@ -962,7 +967,7 @@ class SceneRenderer {
  }
  if(phase==='asteroids'||phase==='courierMine'||mode==='courierExitZoom'||asteroidWreckRun?.fieldVisible?.()||tacoBeaconDelivery?.piratesActive?.()||globalThis.AgentXAsteroidAmbush?.fightActive?.())for(const a of asteroids)if(!a.dead&&a.type!=='courierMine'&&a.persistentLargeObject!==true&&a.mineBaseVariantId==null){
    const ad=camPoint([a.x,a.y,a.z])[2];
-   if(ad>.18)scene.push({z:ad,draw:()=>drawMesh(a,asteroidMesh,objectHitColor(a,a.col))})
+   if(ad>.18&&!asteroidWreckRun?.hidesAsteroid?.(a))scene.push({z:ad,draw:()=>drawMesh(a,asteroidMesh,objectHitColor(a,a.col))})   // v3070: not through the wreck's walls
  }
  if(courier?.mine&&(phase==='asteroids'||phase==='courierMine'||tacoBeaconDelivery?.piratesActive?.())){
    const md=camPoint([courier.mine.x,courier.mine.y,courier.mine.z])[2];

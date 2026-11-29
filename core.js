@@ -113,7 +113,9 @@ const tuneScale=k=>{const n=Number(combatTuning[k]);return Number.isFinite(n)?Ma
 function tunedSpaceFighterTarget(){return clamp(Math.round(combatTuning.fighterCount||5),1,8)}
 function activeFighterCap(){return Math.max(1,Math.min(tunedSpaceFighterTarget(),freezeObjectives?8:Math.max(1,fighterGroupTotal||interceptorGoal||1)))}
 function fighterReservesRemaining(){return freezeObjectives?999:Math.max(0,(fighterGroupTotal||0)-(fighterGroupSpawned||0))}
-function enemyAttackLevel(){return clamp(Math.round(combatTuning.attackLevel||5),1,10)}
+// v3065: set by the difficulty level and the contract's risk (difficulty.js). The tuning value
+// still shifts it, 5 being no shift.
+function enemyAttackLevel(){const base=globalThis.AgentXDifficulty?AgentXDifficulty.attackLevel(level):5;return clamp(Math.round(base+(Number(combatTuning.attackLevel)||5)-5),1,10)}
 function enemyAttackPressure(){return (enemyAttackLevel()-1)/9}
 
 // V70 GPU bloom. The game is drawn once, crisply, by Canvas2D. A second

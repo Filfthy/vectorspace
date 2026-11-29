@@ -72,6 +72,11 @@ class WeaponController {
      const armourHit=groundAssault.shotCandidate(a,bd);
      if(armourHit&&armourHit.distance<bd){best=armourHit.target;bp=armourHit.point;bd=armourHit.distance;isBolt=false;hitPart='groundArmour';var groundArmourHit=armourHit}
    }
+   // v3067: armour patrols and the jammer crawler on the plains (plains-armour.js)
+   if(globalThis.plainsArmour?.live?.()){
+     const armourHit=plainsArmour.shotCandidate(a,bd);
+     if(armourHit&&armourHit.distance<bd){best=armourHit.target;bp=armourHit.point;bd=armourHit.distance;isBolt=false;hitPart='groundArmour';armourHit.ctl=plainsArmour;var groundArmourHit=armourHit}
+   }
    if(asteroidWreckRun?.active){
      const bulkheadHit=asteroidWreckRun.bulkheadShotCandidate(a,bd);
      if(bulkheadHit&&bulkheadHit.distance<bd){best=bulkheadHit.target;bp=bulkheadHit.point;bd=bulkheadHit.distance;isBolt=false;hitPart='wreckBulkhead'}
@@ -181,7 +186,7 @@ class WeaponController {
    else if(hitPart==='cap'&&Number.isFinite(best.capHp))best.capHp=1;
    else if(hitPart!=='civilian'&&hitPart!=='groundArmour'&&Number.isFinite(best.hp))best.hp=1
  }
- if(hitPart==='groundArmour'){groundAssault.hit(groundArmourHit,bp,oneShotLasers?99:campaign.structureDamage());return}
+ if(hitPart==='groundArmour'){(groundArmourHit.ctl||groundAssault).hit(groundArmourHit,bp,oneShotLasers?99:campaign.structureDamage());return}
  if(hitPart==='wreckBulkhead'){asteroidWreckRun.hitBulkhead(bp);return}
  if(hitPart==='carrierHardpoint'){carrierIntercept.hitHardpoint(best,bp);return}
  if(hitPart==='swampSpitter'){forest.hitSwampSpitter(best,bp);return}

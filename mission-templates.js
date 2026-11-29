@@ -2982,24 +2982,30 @@
     maxLevel:null,
     allowedFactions:['jackals'],
     factionWeights:{jackals:1},
+    noRouteEncounter:true,   // v3061: the picket is the job's danger, the fence stage adds no route fights
     board:{enabled:true,category:'intrusion',weight:.8,maxPerBoard:1},
     risk:{base:2,min:2,levelsPerStep:2,max:9,jitter:1},
     reward:{basePay:1800,payPerRisk:900,payRiskSquare:110,randomPay:300,roundPay:50,baseXp:160,xpPerRisk:45,xpRiskSquare:5},
     defaults:{},
     sections:[
-      {type:'route_diversion',label:'Run the Picket',params:{diversion:'customs',main:true,spaceCombat:false,fighterHp:12}}
+      {type:'route_diversion',label:'Run the Picket',params:{diversion:'customs',main:true,spaceCombat:false,fighterHp:12}},
+      // v3061 (Dave: what do we achieve by flying through the rings): the case goes on to a
+      // Jackal fence past the picket, who pays for goods with no Customs record (system-fence-ship.js).
+      {type:'space_transit',label:'To the Fence',params:{difficulty:'$risk',duration:3.3,message:'HEADING TO THE FENCE',hud:'TO THE FENCE',playZoomSound:true}},
+      {type:'free_traders_depot_terminal',label:'Fence Handoff',params:{facility:'fence',difficulty:1,spawnDistance:300,spawnX:-24,spawnY:10,startMessage:'Get within range of the fence',transferHud:'CARGO HANDOFF',receivedHud:'CASE ON BOARD',completeVoice:'fenceCaseDelivered',transferSeconds:4.8,turnSeconds:1.75,clearDistance:52}}
     ],
     presentation:{
       jackals:{
         contactId:'cassian_erivan_snade',
+        destinations:['a Red Jackal fence past the picket'],
         titles:['A Quiet Crossing','Unmanifested','The Picket','Nothing to Declare'],
         descriptions:[
-          'X. Customs has strung a scanner picket across a lane I am fond of. Each ring sweeps its beams round like a lighthouse. Cross every ring in the dark between the beams and my cargo was never there. Cross in the light and their interceptors will want a word.',
-          'A small consignment, a large picket. Customs scanner rings, one after another, beams turning. Pass through the gaps and nobody reads a thing. If you are read, please do not stop to discuss it.',
-          'The Customs Authority believes a ring of scanners makes a lane honest. Fly through the dark parts of each ring and we shall keep that belief intact for them.'
+          'X. Customs has strung a scanner picket across a lane I am fond of. Each ring sweeps its beams round like a lighthouse. Cross every ring in the dark between the beams and my cargo was never there. Cross in the light and their interceptors will want a word. Past the picket a friend of mine is waiting with her hold open. She pays handsomely for things Customs has never heard of.',
+          'A small consignment, a large picket. Customs scanner rings, one after another, beams turning. Pass through the gaps and nobody reads a thing. If you are read, please do not stop to discuss it. A fence is waiting beyond the picket to take the case off your hands.',
+          'The Customs Authority believes a ring of scanners makes a lane honest. Fly through the dark parts of each ring and we shall keep that belief intact for them. The case then goes to a fence of mine who holds station past the last ring. Goods with no record are worth twice as much to her.'
         ],
         completionSubjects:['Nothing to declare','The consignment'],
-        completionBodies:['The consignment arrived and the paperwork is pristine, chiefly because there is none. CR {credits} released. Standing: +{rep}.'],
+        completionBodies:['The fence has the consignment and the paperwork is pristine, chiefly because there is none. CR {credits} released. Standing: +{rep}.'],
         failureMail:{contactId:'cassian_erivan_snade',subjects:['A loud end to a quiet errand'],bodies:['Your drone was lost on the lane, and with it my consignment. Customs will be very pleased with themselves. I find that the hardest part.']},
         abandonMail:{contactId:'cassian_erivan_snade',subjects:['The picket remains uncrossed'],bodies:['You turned back before the picket. The cargo is still sitting in a hold, being looked at by people who should not look at it.']},
         personalFollowUp:{contactId:'cassian_erivan_snade',minRisk:4,chance:.22,subjects:['On the subject of light'],bodies:['My compliments on the crossing. I have always said that the most valuable skill in commerce is knowing exactly where the light does not fall.']}

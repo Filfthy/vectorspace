@@ -105,7 +105,7 @@ function advanceHostileBolt(b,dt){
  b.x+=b.vx*boltDt;b.y+=b.vy*boltDt;b.z+=b.vz*boltDt;b.rot+=boltDt*(b.rotSpeed||4.5)*tuneScale('projectileSpin');
  const visible=updateBoltVisibility(b,dt),dist=Math.hypot(b.x-shipX,b.y-shipY,b.z);
  if(dist<1.55){
-   if(visible&&(b.visibleFor||0)>=.16/tuneScale('projectileSpeed'))damage(b.damageLabel||'PLASMA HIT');
+   if(visible&&(b.visibleFor||0)>=.16/tuneScale('projectileSpeed')){damage(b.damageLabel||'PLASMA HIT');if(b.heavy&&mode!=='dead')damage('HEAVY HIT')}   // v3065: FPV Reaper
    b.dead=true;return
  }
  const cullRange=Number.isFinite(b.maxCullRange)?b.maxCullRange:170;

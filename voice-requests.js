@@ -48,8 +48,26 @@ globalThis.AgentXVoiceRequests={
   hostilesInTheField:'Hostiles in the field.',
   coreSamplesDiveLow:'Dive low over each crater.',
   // v2060: the Customs Run.
-  customsPicketAhead:'Customs picket. Fly the dark gaps.',
+  // v3061 (Dave: it needs voices to explain it better about flying through the gap).
+  customsPicketAhead:'Customs scanner rings ahead. Fly through each ring between the lit beams. Going round counts as a scan.',
   customsScanned:'We have been scanned.',
+  customsRingClear:'Clear. Next ring.',
+  customsPicketClean:'Picket behind us. The cargo was never here.',
+  customsInterceptorsInbound:'Interceptors inbound. They know what we carry.',
+  // v3061: the fence ship the Customs Run now ends at.
+  fenceAhead:'Jackal fence ahead. Get within range.',
+  fenceRelease:'In range. Releasing the case.',
+  // v3071: where a wreck job goes after the recorder (system-asteroid-wreck.js).
+  headingToDeadDrop:'Heading to the dead drop.',
+  headingToQuickBiteHub:'Heading to the QuickBite dispatch hub.',
+  headingToOsdPicket:'Heading to the OSD picket.',
+  headingToResolute:'Heading to the Resolute.',
+  headingToHelixBiolab:'Heading to the Helix biolab.',
+  // v3067: plains armour (plains-armour.js).
+  armourPatrol:'Armour patrol on the plain.',
+  jammerCrawler:'Jammer crawler. It is undoing your resets.',
+  mastJammed:'Mast jammed.',
+  fenceCaseDelivered:'Case delivered. No record, no questions.',
   // v2100: the Cargo Spill.
   cargoAdrift:'Cargo adrift. Scoop it up.',
   scavengersInbound:'Scavengers inbound.',
@@ -99,7 +117,9 @@ globalThis.AgentXVoiceRequests={
   scanClearEvidenceHatchOpen:'Scan clear. Evidence hatch open.',
   scanClearUplinkOpen:'Scan clear. Uplink open.',
   // v3046: hitting the OSD fort's cage outside the lane mouth.
-  picketControlUseTheLane:'Picket control. Use the lane.'
+  picketControlUseTheLane:'Picket control. Use the lane.',
+  // v3075: the simulator missile step (consumables stage).
+  tutorialFireMissile:'Hold the right mouse button to lock a drone, then press 1 to fire a homing missile.'
 };
 // Expected filename: the spoken text in lower case with spaces and punctuation removed.
 globalThis.AgentXVoiceRequestFile=text=>String(text).toLowerCase().replace(/[^a-z0-9]/g,'')+'.mp3';

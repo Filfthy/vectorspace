@@ -1031,7 +1031,7 @@ body:not(.playing) canvas,body.paused canvas,body.cheating canvas{cursor:var(--c
    button is outlined in its colour. Drone bay slots already outline in the grade colour. */
 .marketRow.tierWhite .catalogRowTitle,.marketRow.tierGreen .catalogRowTitle,.marketRow.tierBlue .catalogRowTitle,.marketRow.tierPurple .catalogRowTitle,.marketRow.tierOrange .catalogRowTitle,
 .marketDetail.tierWhite h3,.marketDetail.tierGreen h3,.marketDetail.tierBlue h3,.marketDetail.tierPurple h3,.marketDetail.tierOrange h3{color:var(--w)!important}
-.marketRow[class*="tier"]{box-shadow:inset 4px 0 0 var(--tc)!important;padding-left:16px!important}
+.marketRow[class*="tier"]{box-shadow:inset 1px 0 0 var(--tc)!important;padding-left:16px!important}
 .marketDetail[class*="tier"] .itemIconFrame{border-color:var(--tc)!important}
 .marketDetail[class*="tier"] .shopItemIcon{color:var(--tc)!important}
 .tierFilters button[class*="tier"]{border-color:var(--tc)!important}
@@ -1052,7 +1052,7 @@ body:not(.playing) canvas,body.paused canvas,body.cheating canvas{cursor:var(--c
 .marketShow button{min-width:0}
 .marketAccessSummary{color:var(--x);letter-spacing:var(--track-subtle)}
 .marketAccessSummary b{color:var(--y)}
-.marketGroup{flex-shrink:0;display:flex;justify-content:space-between;gap:10px;padding:7px 12px 5px 16px;border-bottom:1px solid var(--gd);color:var(--tc,var(--g));font-size:var(--type-label);letter-spacing:var(--track-label);box-shadow:inset 4px 0 0 var(--tc)}
+.marketGroup{flex-shrink:0;display:flex;justify-content:space-between;gap:10px;padding:7px 12px 5px 16px;border-bottom:1px solid var(--gd);color:var(--tc,var(--g));font-size:var(--type-label);letter-spacing:var(--track-label);box-shadow:inset 1px 0 0 var(--tc)}
 .marketGroup em{font-style:normal;color:var(--x)}
 .marketList>.marketRow{min-height:0!important;grid-template-rows:auto auto!important;row-gap:3px!important;padding:8px 14px 8px 18px!important}
 .marketList>.marketRow.selected::after{content:none}
@@ -1079,8 +1079,8 @@ body:not(.playing) canvas,body.paused canvas,body.cheating canvas{cursor:var(--c
 .mailRow.status-accepted .mailPriority{color:var(--c)}
 .mailRow.status-done .mailPriority{color:var(--x)}
 .mailRow.status-gift .mailPriority,.mailRow.status-offer .mailPriority{color:var(--g)}
-.mailRow.status-action{box-shadow:inset 4px 0 0 var(--y)}
-.mailRow.status-accepted{box-shadow:inset 4px 0 0 var(--c)}
+.mailRow.status-action{box-shadow:inset 1px 0 0 var(--y)}
+.mailRow.status-accepted{box-shadow:inset 1px 0 0 var(--c)}
 .mailRow.status-done .mailRowSubject{color:var(--x)!important}
 .mailDetailKicker.status-action{color:var(--y)}
 .mailDetailKicker.status-accepted{color:var(--c)}
@@ -1114,3 +1114,7 @@ body:not(.playing) canvas,body.paused canvas,body.cheating canvas{cursor:var(--c
 .frameMenuBtn{display:inline-flex!important;align-items:center;gap:9px}
 .frameMenuBtn .chev{width:12px;height:7px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
 .frameMenuBtn.open .chev{transform:rotate(180deg)}
+/* v3065 difficulty levels in Options: line work only, the chosen level has a double outline */
+.difficultyRow{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 4px}
+.difficultyRow button{height:32px;padding:2px 12px;background:#000}
+.difficultyRow button.active{color:var(--c)!important;border-color:var(--c)!important;box-shadow:inset 0 0 0 2px #000,inset 0 0 0 3px var(--c)!important}

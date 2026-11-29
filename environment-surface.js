@@ -9,7 +9,7 @@ function sharedSurfaceMountainHeight(a,layer=0){
 }
 // v1010 WORLD SCENERY
 // The landing plains follow the world the player saw from orbit: cyan worlds are
-// ice (white shards among sparse frozen pines), magenta worlds grow cyan crystal
+// ice (v3066: seracs, pressure ridges, crevasses and frozen lakes, no trees, environment-ice.js), magenta worlds grow cyan crystal
 // spires, yellow and orange worlds are arid (rock outcrops among dead pines) and
 // green or blue worlds keep the original forest. Explicit rock or swamp scenery and
 // training missions are never changed. Shards use the rock path for drawing and
@@ -459,6 +459,8 @@ class SurfaceDestinationApproachController {
     const along=u*h.len,de=Math.hypot(x-h.bx,wz-h.bz);
     // Level round the landing (a disc now the land carries on behind it too) and the destination.
     let g=ease(clamp((h.endless?Math.hypot(x-h.ax,wz-h.az):along)/50,0,1))*ease(clamp((de-h.endFlat)/50,0,1));if(g<=0)return 0;
+    // v3073: once a city exit keeps this land, it lies flat under the city (see stopForJump)
+    if(h.cutZ!=null){g*=ease(clamp((h.cutZ-wz)/24,0,1));if(g<=0)return 0}
     for(const o of h.obj){const dx=x-o[0];if(dx>o[3]||dx<-o[3])continue;const d=Math.hypot(dx,wz-o[1]);if(d<o[3]){g*=ease(clamp((d-o[2])/(o[3]-o[2]),0,1));if(g<=0)return 0}}
     const r=h.road;if(r&&wz>r.z0-30&&wz<r.z1+30){const ax=Math.abs(x-r.x);if(ax<30){g*=ease(clamp((ax-6)/24,0,1));if(g<=0)return 0}}
     const n=.5*Math.sin(x*.034+wz*.011+.4)+.32*Math.sin(wz*.029-x*.019+1.3)+.2*Math.sin(x*.071+wz*.053+.7)+.18*Math.sin(x*.013-wz*.021+2.1);
@@ -581,6 +583,9 @@ class SurfaceDestinationApproachController {
       // throws up a tall white plume every few seconds. Never an obstacle.
       if(world==='ice'&&this.rand()<.12){const s=.9+this.rand()*.5;
         this.trees.push({kind:'rock',feature:'geyser',noHit:true,geyser:true,ph:this.rand()*20,period:5+this.rand()*4,mesh:surfaceCraterMesh,x,y:this.groundY+.02,worldZ:wz,s,rot:[0,this.rand()*Math.PI*2,0],col:C.w,mx:1,my:.8,mz:1,hit:false});return}
+      // v3066: otherwise a serac, broken blocks of ice (environment-ice.js)
+      if(world==='ice'&&typeof pickSeracFormation==='function'){const{mesh,s}=pickSeracFormation(()=>this.rand(),scale);if(this.sceneryReserved(x,wz,Math.max(1.5,mesh.reach*s)))return;
+        this.trees.push({kind:'rock',feature:'serac',mesh,x,y:this.groundY-.05*s,worldZ:wz,s,rot:[0,this.rand()*Math.PI*2,0],col:C.w,mx:1,my:1,mz:1,hit:false,hitR:mesh.reach*s*.7,hitTop:mesh.tip*s,cullR:mesh.reach*s});return}
       if(world==='crystal'){
         // v3031: a formation instead of a lone spire. Mostly clusters and fans, now and then a
         // burst, and here and there an obelisk standing over the field.
@@ -616,7 +621,7 @@ class SurfaceDestinationApproachController {
       for(let i=0;i<count;i++){
         const x=centreX+(this.rand()-.5)*xSpread,wz=centreWZ+(this.rand()-.5)*zSpread;
         if(rockMode)addRock(x,wz,baseScale*(.86+this.rand()*.46));
-        else if(world==='crystal'||(world!=='temperate'&&this.rand()<SURFACE_WORLD_MIX[world]))addFeature(x,wz,baseScale*(.86+this.rand()*.40));   // v3031: no trees on crystal worlds
+        else if(world==='crystal'||world==='ice'||(world!=='temperate'&&this.rand()<SURFACE_WORLD_MIX[world]))addFeature(x,wz,baseScale*(.86+this.rand()*.40));   // v3031: no trees on crystal worlds, v3066 nor on ice
         else {
           const id=ids[Math.floor(this.rand()*ids.length)];
           addTree(id,x,wz,baseScale*(.88+this.rand()*.34))
@@ -624,7 +629,7 @@ class SurfaceDestinationApproachController {
       }
       if(allowSingles&&this.rand()<.18){
         const sx=centreX+(this.rand()<.5?-1:1)*(xSpread*.85+2+this.rand()*5),sz=centreWZ+(this.rand()-.5)*(zSpread*1.6),ss=baseScale*(.84+this.rand()*.26);
-        if(rockMode)addRock(sx,sz,ss);else if(world==='crystal'||(world!=='temperate'&&this.rand()<SURFACE_WORLD_MIX[world]))addFeature(sx,sz,ss);else addTree(ids[Math.floor(this.rand()*ids.length)],sx,sz,ss)
+        if(rockMode)addRock(sx,sz,ss);else if(world==='crystal'||world==='ice'||(world!=='temperate'&&this.rand()<SURFACE_WORLD_MIX[world]))addFeature(sx,sz,ss);else addTree(ids[Math.floor(this.rand()*ids.length)],sx,sz,ss)
       }
     };
     this._addClump=addClump;   // v3029: the endless land's tiles use it too
@@ -930,7 +935,19 @@ class SurfaceDestinationApproachController {
     // v3015 (Dave: leaving a city showed flat, boring land). A city approach keeps its land
     // (hills, trees, rocks, stacks, fissures, masts) so the city exit flies back over it.
     this.landKept=this.destination==='city'&&!!this.keptAt;
-    if(this.landKept){this.traffic=[];this.beacon=null}else this.trees.length=0
+    if(this.landKept){this.traffic=[];this.beacon=null;
+      // v3073 (Dave: leaving the city after a pickup, it's like there is a double floor and I'm
+      // stuck between them). The land rolls everywhere (v3029), so the kept land's hills ran on
+      // under the city's own streets and showed through them as a second floor. Everything from
+      // the handover point on is the city's ground: the hills level out before it and nothing
+      // of the land stands there.
+      const cut=this.keptAt.z;
+      if(this.hills){this.hills.cutZ=cut;this.hills.memo?.clear?.();for(const t of this.trees){if(t.hy!=null){t.hy=this.hillAt(t.x,t.worldZ);t.y=(t.baseY??t.y)+Math.max(0,t.hy-.25)}}}
+      this.trees=this.trees.filter(t=>t.worldZ<cut-2);this.fissures=(this.fissures||[]).filter(f=>f.pts.every(p=>p[1]<cut-2));for(const f of this.fissures)f.hy=null;
+      if(this.stacks)this.stacks=this.stacks.filter(s=>s.worldZ<cut-6);
+      if(this.survey)this.survey=this.survey.filter(s=>s.worldZ<cut-2);
+      if(this.lakes)this.lakes=this.lakes.filter(l=>l.z+l.rz<cut)
+    }else this.trees.length=0
   }
   // The kept land, drawn from the city's frame: city travel 0 is where the approach handed
   // over, and city x is approach x less the handover offset. Entries go into the caller's
@@ -986,6 +1003,11 @@ class SurfaceDestinationApproachController {
     if(this.treeHitCD<=0){
       for(const t of this.trees){
         if(t.hit||t.noHit)continue;const dz=t.worldZ-travel,dx=t.x-shipX;
+        // v3066: a pressure ridge is long: hit where the drone is over its footprint and below
+        // its crest there (environment-ice.js).
+        if(t.feature==='ridge'){const R=t.ridge,al=-dx*t.ax[0]-dz*t.ax[1],ac=dx*t.ax[1]-dz*t.ax[0];if(Math.abs(al)>R.L/2||Math.abs(ac)>R.T+.4)continue;
+          const k=clamp((al+R.L/2)/R.step,0,R.crest.length-1.001),i=Math.floor(k),h=lerp(R.crest[i],R.crest[i+1],k-i);if(shipY>=this.groundY+(t.hy||0)+h)continue;
+          t.hit=true;this.treeHitCD=.82;damage('ICE RIDGE');if(mode==='dead')return;break}
         // v1520: cones and basalt collide over their real footprint (a cone only where its
         // flank is higher than the drone), other scenery keeps the old narrow trunk test.
         if(t.feature==='cone'||t.feature==='basalt'){const mx=t.mx||1,R=(t.feature==='cone'?1.5:.8)*t.s*mx,d=Math.hypot(dx,dz);if(d>=R)continue;
@@ -1071,7 +1093,7 @@ class SurfaceDestinationApproachController {
       if(q[2]>.3&&q[2]<260&&q[2]>minDepth&&q[2]<=maxDepth)scene.push({z:q[2],draw:()=>drawMesh({type:'crashWreck',x:b.x,y:this.crashRestY(b),z,s:b.s,rot:b.rot},b.mesh,C.w,clamp(1.1-q[2]/260,.35,.9))})}}
     for(const t of this.trees){
       const z=t.worldZ-travel,q=camPoint([t.x,t.y,z]),d=q[2];
-      if(!(d>.3&&d<205&&d>minDepth&&d<=maxDepth&&this.treeWithinTurnMargin(q,t.s*Math.max(t.mx||1,t.mz||1))))continue;
+      if(!(d>.3&&d<205&&d>minDepth&&d<=maxDepth&&this.treeWithinTurnMargin(q,t.cullR||t.s*Math.max(t.mx||1,t.mz||1))))continue;
       // Store the camera depth on the painter entry, not as render order hidden
       // inside drawTrees(). This lets a destination object (the tutorial bunker)
       // and its foreground scenery participate in one far-to-near surface list.
@@ -1388,8 +1410,7 @@ class SurfaceDestinationApproachController {
     this.drawObjectScene(scene);this.drawWeather();this.drawNavigation()
   }
   // v1380: weather on the plains. Ice worlds can blow a blizzard and arid worlds a dust
-  // storm: a haze thickening towards the horizon (tilted with the view as the drone banks),
-  // so distant trees and hills fade into it, and wind-driven snow or sand streaking past.
+  // storm: wind-driven snow or sand streaking past (v3068: the horizon haze is gone).
   // Board jobs only, and never at the OSD compound.
   chooseWeather(){
     this.weather=null;this.weatherIntro=0;
@@ -1397,9 +1418,9 @@ class SurfaceDestinationApproachController {
     if(!m||m.training||m.devGroundTest||this.destination==='osd')return;
     if(!this.forceWeather&&(m.kind==='story'||m.factionChain||m.factionEpilogue||!m.templateId))return;   // v1460: board jobs only, as the note says
     const r=Math.random(),side=Math.random()<.5?-1:1;
-    if(this.worldKind==='ice'&&r<.45)this.weather={kind:'blizzard',col:C.w,wind:side*(7+Math.random()*5),haze:.9,say:'BLIZZARD ON THE PLAINS · VISIBILITY LOW'};
-    else if(this.worldKind==='arid'&&r<.4)this.weather={kind:'dust',col:C.y,wind:side*(14+Math.random()*8),haze:.86,say:'DUST STORM · VISIBILITY LOW'};
-    else if(this.worldKind==='volcanic'&&r<.42)this.weather={kind:'ash',col:C.x,wind:side*(3+Math.random()*3),haze:.8,say:'ASH FALL · VISIBILITY LOW'};
+    if(this.worldKind==='ice'&&r<.45)this.weather={kind:'blizzard',col:C.w,wind:side*(7+Math.random()*5),haze:.9,say:'BLIZZARD ON THE PLAINS'};
+    else if(this.worldKind==='arid'&&r<.4)this.weather={kind:'dust',col:C.y,wind:side*(14+Math.random()*8),haze:.86,say:'DUST STORM ON THE PLAINS'};
+    else if(this.worldKind==='volcanic'&&r<.42)this.weather={kind:'ash',col:C.x,wind:side*(3+Math.random()*3),haze:.8,say:'ASH FALL ON THE PLAINS'};
     if(!this.weather)return;
     if(campaign.state&&campaign.statsLive?.())(campaign.state.mailFlags||(campaign.state.mailFlags={})).metStorm=true;   // opens the Codex entry
     this.weather.flakes=Array.from({length:340},()=>({x:Math.random()*60,y:Math.random()*8,z:Math.random()*45,ph:Math.random()*10}));
@@ -1408,13 +1429,9 @@ class SurfaceDestinationApproachController {
   }
   drawWeather(){
     const w=this.weather;if(!w)return;
-    const far=d=>proj([shipX+Math.sin(viewYaw+d)*300,shipY,Math.cos(viewYaw+d)*300]),a=far(-.4),b=far(.4);
-    if(a&&b){
-      const ang=Math.atan2(b.y-a.y,b.x-a.x),H=viewH*.34;
-      ctx.save();ctx.translate((a.x+b.x)/2,(a.y+b.y)/2);ctx.rotate(ang);
-      const g=ctx.createLinearGradient(0,-H*.3,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.24,`rgba(0,0,0,${w.haze})`);g.addColorStop(1,'rgba(0,0,0,0)');
-      ctx.fillStyle=g;ctx.fillRect(-W*2,-H*.3,W*4,H*1.3);ctx.restore()
-    }
+    // v3068 (Dave: this storm is breaking the vector cabinet looks and fixed palette). No more
+    // dark haze over the horizon: a black gradient laid over the scene turned the white seracs
+    // grey and the grid a dull teal. The storm is the blown snow, sand or ash alone.
     // Particles live in a box around the drone in its own heading, scrolled by the distance
     // flown and blown sideways by the wind.
     const t=time,depth=45,cy=Math.cos(viewYaw),sy=Math.sin(viewYaw),dust=w.kind==='dust',ash=w.kind==='ash',dir=Math.sign(w.wind);

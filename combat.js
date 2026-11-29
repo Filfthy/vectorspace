@@ -374,8 +374,33 @@ const tutorialConsumables={
    // removes the firing interlock: no formation snap, teleport or route restart.
    this.step='attack';this.reminderKey=null;this.reminderT=0;this.reminderArmed=false;this.attackT=0;spaceHostileFireGate=.20
  },
- finishAttackDemo(){
+ // v3075 (Dave: the simulator taught the lock but never what it is for). With the drones'
+ // guns held, slot 1 is reloaded with a homing missile: lock a drone with the right mouse
+ // button and press 1. A missile that hits kills, so the lesson ends on a kill.
+ beginMissile(){
    if(this.step!=='attack')return;
+   this.step='missile';this.attackT=0;this.missileWaitT=0;
+   for(const b of bolts)b.dead=true;
+   for(const f of this.drones()){f.shotsLeft=0;f.fireBurstShots=0;f.fireShotCD=99;f.nextShot=99;f.hp=Math.min(f.hp,5)}
+   this.missileDronesAtStart=this.drones().filter(f=>!f.dead&&!f.dying).length;
+   campaign.activeLoadout[0]='homingMissile';campaign.activeCharges[0]=1;campaign.updateGearHud();
+   const key='tutorialFireMissile';
+   if(audio.hasVoice?.(key))audio.playVoice(key,{once:false,priority:false});
+   else showSpeechSubtitle(key,AgentXVoiceRequests[key]);
+   this.reminderKey=key;this.reminderT=10;this.reminderArmed=false
+ },
+ updateMissile(dt){
+   for(const b of bolts)b.dead=true;
+   const left=this.drones().filter(f=>!f.dead&&!f.dying).length;
+   if(left<this.missileDronesAtStart){completeTutorialObjective('tutorialFireMissile');say('TARGET DESTROYED',.65);this.finishAttackDemo();return}
+   // Fired but nothing died (the missile lost its target): reload and let them try again.
+   if(!(campaign.slotCharges(0)>0)&&!playerMissiles.some(m=>!m.dead)){
+     this.missileWaitT+=dt;if(this.missileWaitT>1.2){this.missileWaitT=0;campaign.activeCharges[0]=1;campaign.updateGearHud()}
+   }
+   this.updateReminder(dt)
+ },
+ finishAttackDemo(){
+   if(this.step!=='attack'&&this.step!=='missile')return;
    this.step='market';this.reminderKey=null;this.reminderT=0;this.reminderArmed=false;this.marketIdleT=0;
    for(const b of bolts)b.dead=true;
    for(const f of this.drones()){f.shotsLeft=0;f.fireBurstShots=0;f.fireShotCD=99;f.nextShot=99}
@@ -395,8 +420,9 @@ const tutorialConsumables={
      // The lesson must not depend on the enemies happening to land enough hits.
      // Reaching the one-shield safety floor ends the demonstration immediately;
      // otherwise six seconds of normal hostile fire is enough to prove the point.
-     if(shield<=1||this.attackT>=6)this.finishAttackDemo()
+     if(shield<=1||this.attackT>=6)this.beginMissile()
    }
+   if(this.step==='missile')this.updateMissile(dt);
    if(this.step==='market'){
      // Keep the drones harmless while the Market explanation is spoken, then use
      // the same simulator static cut as the earlier lesson transitions.
@@ -1190,17 +1216,18 @@ function spawnFighterBolt(f){
  if(spaceHostileFireGate>0||bolts.filter(b=>!b.dead).length>=boltCap)return false;
  if(f.stunT>0)return false; // EMP: stalled hulls cannot fire
  const bugMesh=f?.mesh?.bugKind?f.mesh:null,bugKind=bugMesh?.bugKind||'';
- const speed=(bugKind==='hornet')?7.05:((bugKind==='larva')?5.45:(6.35+level*.11));
+ const Dif=globalThis.AgentXDifficulty;   // v3065: difficulty.js
+ const speed=((bugKind==='hornet')?7.05:((bugKind==='larva')?5.45:(6.35+level*.11)))*(Dif?Dif.boltSpeedMult(level):1);
  const distance=Math.max(1,Math.hypot(shipX-x,shipY-y,z));
  const timeToImpact=Math.max(.22,distance/speed);
- const skill=clamp((level-1)/12,0,1);
+ const skill=Dif?Dif.skill(level):clamp((level-1)/12,0,1);
  const pursued=f.id===spacePursuitId||f.id===spaceLockId;
  const maxYaw=Math.max(.01,(combatTuning.yawRate||125)*Math.PI/180),maxPitch=Math.max(.01,(combatTuning.pitchRate||65)*Math.PI/180);
  const yawFrac=clamp(spaceYawVel/maxYaw,-1,1),pitchFrac=clamp(spacePitchVel/maxPitch,-1,1);
  const leadAmount=pursued?clamp(timeToImpact*.55,.25,.88):0;
  const leadLocal=[yawFrac*1.12*leadAmount,-pitchFrac*.92*leadAmount,0];
  const leadWorld=cameraVectorToWorld(leadLocal);
- const errRadius=((bugKind==='hornet')?lerp(1.15,.62,skill):((bugKind==='larva')?lerp(2.55,1.22,skill):(pursued?lerp(.72,.38,skill):lerp(3.15,1.45,skill))))/tuneScale('accuracy');
+ const errRadius=((bugKind==='hornet')?lerp(1.15,.62,skill):((bugKind==='larva')?lerp(2.55,1.22,skill):(pursued?lerp(.72,.38,skill):lerp(3.15,1.45,skill))))*(Dif?Dif.missMult():1)/tuneScale('accuracy');
  const angle=Math.random()*Math.PI*2;
  const mag=errRadius*Math.pow(Math.random(),.72);
  const tx=shipX+leadWorld[0]+Math.cos(angle)*mag;
@@ -1208,7 +1235,7 @@ function spawnFighterBolt(f){
  const tz=leadWorld[2];
  const hitIntent=Math.hypot(tx-shipX,ty-shipY,tz)<1.55;
  bolts.push({
-   src:f,x,y,z,spawnDistance:distance,targetX:tx,targetY:ty,targetZ:tz,hitIntent,leadShot:pursued,
+   heavy:!!Dif?.heavyHits(level),src:f,x,y,z,spawnDistance:distance,targetX:tx,targetY:ty,targetZ:tz,hitIntent,leadShot:pursued,
    vx:(tx-x)/timeToImpact,vy:(ty-y)/timeToImpact,vz:(tz-z)/timeToImpact,
    homing:0,rot:Math.random()*6.28,rotSpeed:bugKind==='hornet'?7.2:(bugKind==='larva'?2.9:4.5),dead:false,visibleFor:0,visibleNow:false,
    age:0,maxLife:timeToImpact+1.15,

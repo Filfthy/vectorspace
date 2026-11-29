@@ -361,7 +361,7 @@ class FreeTradersDepotController{
   updateCargoTransfer(dt){
     this.cargoT+=dt;
     if(this.cargoProgress()>=.999){
-      SoundFX.objectiveComplete();audio.playVoice(this.stage?.completeVoice||'deliveryComplete',{once:false,priority:true});
+      SoundFX.objectiveComplete();const cv=this.stage?.completeVoice;audio.playVoice(cv&&audio.hasVoice?.(cv)?cv:'deliveryComplete',{once:false,priority:true});   // v3061: the generic line until a new one is recorded
       this.state='terminalHold';this.holdT=0;this.stateT=0
     }
   }

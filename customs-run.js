@@ -17,7 +17,9 @@ const AgentXCustomsRun={
   rings:[],passed:0,total:0,scans:0,state:'idle',lastResult:null,lastScans:0,
   begin(stage,risk){
     risk=Math.max(1,Number(risk)||1);
-    this.risk=risk;this.total=Math.max(3,Math.min(7,3+Math.round(risk*.45)));
+    // v3062 (Dave: seven clear rings is a bit much; three, and the interceptors come the moment one
+    // fails). Always three rings. Risk still adds arms and sweep speed.
+    this.risk=risk;this.total=3;
     this.arms=risk<4?2:(risk<7?3:4);
     // v2070: a gentler sweep (was .75+.07 per risk, 1.38 rad/s at risk 9, faster than the
     // drone can follow a gap). Now .81 at risk 9: still needs reading ahead, but fair.
@@ -66,7 +68,10 @@ const AgentXCustomsRun={
         if(hit){r.scanned=true;this.scans++;
           callout(hit==='outside'?'SCANNED · STAY INSIDE THE RING':'SCANNED · CUSTOMS ALERTED',1.6,false);
           SoundFX.terminalRed?.();if(this.scans===1&&audio?.hasVoice?.('customsScanned'))audio.playVoice('customsScanned',{once:false,priority:false})}
-        else{callout(this.passed<this.total?`RING ${this.passed} CLEAR · ${this.total-this.passed} TO GO`:'LAST RING CLEAR',1.3,false);SoundFX.relayCalibrated?.()}
+        else{callout(this.passed<this.total?`RING ${this.passed} CLEAR · ${this.total-this.passed} TO GO`:'LAST RING CLEAR',1.3,false);SoundFX.relayCalibrated?.();
+          if(this.passed<this.total&&audio?.hasVoice?.('customsRingClear'))audio.playVoice('customsRingClear',{once:false,priority:false})}
+        // v3062: one scan ends the picket. The rings go and the interceptors come at once.
+        if(hit){this.why=hit==='outside'?'WENT ROUND RING':'SCANNED ON A BEAM AT RING';this.rings=[];return 'flagged'}
         if(this.passed<this.total)this.place(this.SPACING)
       }
     }

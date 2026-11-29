@@ -306,14 +306,30 @@ class AsteroidWreckMissionController {
     // Retire wreck rendering/HUD only after the pitch manoeuvre is complete. The
     // zoom sound belongs to SpaceTransfer, so acceleration cannot begin early.
     this.active=false;
-    audio.playVoice('headingToFreeTradersDepot',{once:false,priority:true});
+    // v3071 (Dave: at the end of a Jackal wreck job the voice said heading to the Free Traders
+    // depot). Name the place the job really goes next: Jackal work ends at the dead drop, OSD
+    // at the picket or the Resolute, QuickBite at its hub, Helix at the biolab.
+    const dest=this.nextDestination();
+    if(dest.voice&&audio?.hasVoice?.(dest.voice))audio.playVoice(dest.voice,{once:false,priority:true});
     spaceTransfer.begin({
       duration:Number(transit.duration)||3.15,
-      message:transit.message||'RETURNING TO FREE TRADERS FREIGHT DEPOT',
-      hud:transit.hud||'TO FREIGHT DEPOT',
+      message:dest.trade?(transit.message||dest.message):dest.message,
+      hud:dest.trade?(transit.hud||dest.hud):dest.hud,
       playZoomSound:transit.playZoomSound!==false
     });
     return true
+  }
+  nextDestination(){
+    const m=campaign.currentMission,i=Number(campaign.currentStageIndex)||0;
+    const next=(m?.modules||[]).slice(i+1).find(s=>s?.type==='free_traders_depot_terminal'||s?.type==='helix_biolab_approach');
+    if(next?.type==='helix_biolab_approach')return{voice:'headingToHelixBiolab',message:'HEADING TO HELIX BIOLAB',hud:'TO HELIX BIOLAB'};
+    return({
+      jackals:{voice:'headingToDeadDrop',message:'HEADING TO THE DEAD DROP',hud:'TO DEAD DROP'},
+      quickbite:{voice:'headingToQuickBiteHub',message:'HEADING TO QUICKBITE DISPATCH',hud:'TO QUICKBITE HUB'},
+      osd:{voice:'headingToOsdPicket',message:'HEADING TO OSD PICKET',hud:'TO OSD PICKET'},
+      osdCruiser:{voice:'headingToResolute',message:'HEADING TO THE RESOLUTE',hud:'TO RESOLUTE'},
+      fence:{voice:null,message:'HEADING TO THE FENCE',hud:'TO THE FENCE'}
+    })[next?.facility]||{trade:true,voice:'headingToFreeTradersDepot',message:'RETURNING TO FREE TRADERS FREIGHT DEPOT',hud:'TO FREIGHT DEPOT'}
   }
   updateField(dt){
     if(!asteroidField.active)return;
@@ -409,6 +425,25 @@ class AsteroidWreckMissionController {
     if(ellipsoid(cur,[0,-.04,-3.42],[.78,.52,1.18]))return true;
     if(ellipsoid(cur,[.65,.13,5.88],[1.42,.72,1.55]))return true;
     return false
+  }
+  // v3070 (Dave: heading into a wreck to download the flight recorder, asteroids sometimes
+  // protrude through the walls). The wreck is one mesh sorted by its middle depth, so a rock
+  // outside the hull but nearer than that middle was painted over the wall, as if poking
+  // through it. Once the drone is inside the corridor, a rock outside the hull is drawn only
+  // where the drone could see it through the open torn mouth.
+  hidesAsteroid(a){
+    if(!this.active||!this.wreck||this.state==='complete'||!a)return false;
+    const cam=this.worldToWreckLocal({x:shipX,y:shipY,z:0});if(!cam)return false;
+    const mouthZ=Number((this.cfg().mouthLocal||[0,-.15,.68])[2])||.68,sec=z=>this.wreckCorridorSection(Math.min(z,.75));
+    // the drone is in the corridor, or lined up in the mouth just outside it
+    const cs=sec(cam[2]);if(!(cam[2]<mouthZ+.4&&cs&&this.wreckDiamondMetric(cam,cs)<1))return false;
+    const p=this.worldToWreckLocal(a);if(!p)return false;
+    const ps=p[2]<mouthZ?this.wreckCorridorSection(p[2]):null;if(ps&&this.wreckDiamondMetric(p,ps)<1)return false;   // in the corridor itself
+    const camIn=cam[2]<mouthZ,pIn=p[2]<mouthZ;
+    if(camIn===pIn)return camIn;   // both behind the mouth (the hull is in the way) or both out in the open
+    // on opposite sides of the mouth: seen only if the line between crosses the opening
+    const u=(mouthZ-cam[2])/(p[2]-cam[2]),ms=sec(mouthZ),x=lerp(cam[0],p[0],u),y=lerp(cam[1],p[1],u);
+    return!(ms&&this.wreckDiamondMetric([x,y,mouthZ],ms)<1)
   }
   blockAsteroidAtWreck(a){
     if(!a)return;

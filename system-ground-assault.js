@@ -653,7 +653,7 @@ class GroundAssaultController{
     if(this.variant==='factory'){this.seedBoulders();return}
     // v1020: the trough clumps follow the world type like the plains do (ice shards,
     // crystal spires, or rocks among dead pines on arid worlds).
-    const world=typeof surfaceWorldKind==='function'?surfaceWorldKind():'temperate',mix=world==='wet'?0:(typeof SURFACE_WORLD_MIX!=='undefined'?(SURFACE_WORLD_MIX[world]||0):0); // no reed meshes on dunes
+    const world=typeof surfaceWorldKind==='function'?surfaceWorldKind():'temperate',mix=world==='wet'?0:(world==='ice'?1:(typeof SURFACE_WORLD_MIX!=='undefined'?(SURFACE_WORLD_MIX[world]||0):0)); // no reed meshes on dunes, v3066 no trees on ice
     if(typeof noteSurfaceWorld==='function')noteSurfaceWorld(world);
     const reg=globalThis.AgentXForestScenery,ids=world==='volcanic'?['pineDeadSparse']:world==='ice'?['pineTall','pineYoung','pineDeadSparse','pineDeadSparse']:(world==='arid'?(landingWorldColour()===C.y?['cactusSaguaro','cactusSaguaro','cactusSaguaroOne','cactusBarrel','cactusOrgan','cactusPear','pineDeadSparse','pineDeadSparse']:['pineDeadSparse','pineDeadSparse','pineYoung']):['pineTall','pineBroad','pineYoung','pineDeadSparse']);
     let rockLo=1e9;for(const v of asteroidMesh.v)rockLo=Math.min(rockLo,v[1]);
@@ -668,6 +668,8 @@ class GroundAssaultController{
         this.trees.push({kind:'rock',mesh:asteroidMesh,x,wz,s,mx,my,mz,bury,base:rockLo,col:landingWorldColour()===C.o?C.y:C.o,rot:[(Math.random()-.5)*.28,Math.random()*6.28,(Math.random()-.5)*.24],r:s*Math.max(mx,mz)*.85,top:s*my*(1-bury)*.9});
         return
       }
+      if(world==='ice'&&typeof pickSeracFormation==='function'){const f=pickSeracFormation(Math.random,s);   // v3066: seracs (environment-ice.js)
+        this.trees.push({kind:'rock',feature:'serac',mesh:f.mesh,x,wz,s:f.s,mx:1,my:1,mz:1,bury:.05,base:0,col:C.w,rot:[0,Math.random()*6.28,0],r:f.mesh.reach*f.s*.7,top:f.mesh.tip*f.s*.9});return}
       const crystal=world==='crystal',mesh=crystal?surfaceCrystalMesh:surfaceIceShardMesh,mx=.78+Math.random()*.42,my=.72+Math.random()*.74;
       this.trees.push({kind:'rock',feature:world,mesh,x,wz,s,mx,my,mz:mx,bury:.10,base:0,col:crystal?C.c:C.w,rot:[(Math.random()-.5)*.24,Math.random()*6.28,(Math.random()-.5)*.24],r:s*mx*.6,top:s*my*(crystal?3.35:2.55)*.9})
     };

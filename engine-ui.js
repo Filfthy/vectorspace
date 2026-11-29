@@ -9,7 +9,7 @@ let tutorialAnnouncementText='',tutorialAnnouncementT=0;
 const TUTORIAL_OBJECTIVE_VOICE_KEYS=new Set([
   'tutorialDestroyFive','tutorialShootProjectiles','tutorialAcquireLock',
   'tutorialFollowTarget','tutorialDestroyEnemy','tutorialUseShieldBooster','tutorialAbandonMission',
-  'tutorialFollowNav','tutorialAvoidCorridor','tutorialDestroyReactor'
+  'tutorialFollowNav','tutorialAvoidCorridor','tutorialDestroyReactor','tutorialFireMissile'
 ]);
 function speechSubtitleDuration(text,audioDuration=0){
   const words=String(text||'').trim().split(/\s+/).filter(Boolean).length;

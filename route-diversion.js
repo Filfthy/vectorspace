@@ -495,12 +495,13 @@ const routeDiversion={
     const X=AgentXCustomsRun,stage=this.stage,k=campaign.contractToughnessScale(X.risk),n=X.cutterCount();
     X.state='fight';this.state='customsFight';stage.spaceCombat=true;
     scenarioFlow.startFighterStage({...stage,target:n,fighterHp:Math.round(12*k),profile:'customs',navMessage:null,silentStart:true},'customs',{preservePhase:true});
-    scenarioFlow.encounterHudTag='CUSTOMS INTERCEPT';audio.music.setMode('violent');
-    callout(`FLAGGED AT ${X.scans} RING${X.scans>1?'S':''} · ${n} INTERCEPTORS INBOUND`,2.2)
+    scenarioFlow.encounterHudTag='CUSTOMS INTERCEPT';audio.music.setMode('violent');if(audio?.hasVoice?.('customsInterceptorsInbound'))audio.playVoice('customsInterceptorsInbound',{once:false,priority:false});
+    callout(`${X.why||'SCANNED AT RING'} ${X.passed} · ${n} INTERCEPTORS INBOUND`,2.6)
   },
   finishCustoms(clean){
     const def=this.KINDS.customs,o=clean?def.clean:def.flagged;AgentXCustomsRun.lastResult=clean?'clean':'flagged';AgentXCustomsRun.lastScans=AgentXCustomsRun.scans;AgentXCustomsRun.reset();
     callout(o.say,2.4);SoundFX.objectiveComplete?.();audio.music.setMode('calm');
+    if(clean&&audio?.hasVoice?.('customsPicketClean'))audio.playVoice('customsPicketClean',{once:false,priority:true});   // v3061
     this.record({id:clean?'clean':'flagged',...o});
     fighters.length=0;bolts.length=0;this.end()
   },

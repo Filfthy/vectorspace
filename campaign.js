@@ -943,7 +943,8 @@ class CampaignController {
     // v3005 (Dave: randomly sent to either for OSD space work): the picket station or the
     // battlecruiser Resolute, an even chance.
     // v3042: QuickBite work that ends at a depot ends at QuickBite's own dispatch hub.
-    const depotJob=(template.sections||[]).some(s=>s?.type==='free_traders_depot_terminal');
+    // v3061: a handoff that names its own facility (the Customs Run's fence ship) keeps it.
+    const depotJob=(template.sections||[]).some(s=>s?.type==='free_traders_depot_terminal'&&!s.params?.facility);
     // v3043: Helix work goes to the Helix orbital biolab's specimen intake, Jackal work to a
     // dead drop on a derelict freighter. Only Free Traders work still ends at the freight depot.
     const osdPicket=faction==='security'&&depotJob,qbHub=faction==='quickbite'&&depotJob,helixLab=faction==='helix'&&depotJob,jackalDrop=faction==='jackals'&&depotJob;
@@ -1000,7 +1001,7 @@ class CampaignController {
     const pay=Math.round((rawPay*this.contractPayMultiplier(risk))/roundPay)*roundPay;
     const xp=Math.round((Number(reward.baseXp)||0)+(Number(reward.xpPerRisk)||0)*risk+(Number(reward.xpRiskSquare)||0)*risk*risk+(Number(reward.xpPerFighterWork)||0)*fighterWork+(Number(reward.xpPerAsteroidWork)||0)*asteroidWork);
     const difficulty=risk<=1?1:(risk<=3?2:(risk<=5?3:5)),serial=(this.state.boardGeneration||0)*10+slot;
-    const routeEncounter=(options?.noRouteEncounter||template.devOnly)?null:   /* v3046: DEV-only templates (the station tour) never get route encounters */ (globalThis.AgentXEncounters?.apply(this,{template,faction,risk,modules})||null);
+    const routeEncounter=(options?.noRouteEncounter||template.devOnly||template.noRouteEncounter)?null:   /* v3061: the Customs Run keeps none, as before its fence stage */    /* v3046: DEV-only templates (the station tour) never get route encounters */ (globalThis.AgentXEncounters?.apply(this,{template,faction,risk,modules})||null);
     return{
       id:`proc_${Date.now().toString(36)}_${serial}_${((Math.random()*0xffffff)|0).toString(36)}`,
       faction,title,kind:'procedural',family:template.family||template.id,templateId:template.id,templateVersion:template.version||1,...(template.setting?{setting:template.setting}:{}),
@@ -2429,8 +2430,12 @@ class CampaignController {
     const template=this.pickMissionTemplate([],{remainingSlots:1});if(!template)return false;
     const c=this.makeTemplateContract(template,0);if(!c)return false;
     const flags=this.state.mailFlags,n=flags.voxSeq=(flags.voxSeq||0)+1;
+    // v3072 (Dave: I don't understand, that sounds like Corvella). The job's brief is written in
+    // its own network contact's voice ("Babe, I have a jeweller waiting"), so passed on as Mara's
+    // words it read as Mara talking like Corvella. Mara now says whose brief it is and quotes it.
+    const contact=this.contactForMission(c),fac=this.factions[c.faction],facName=fac?.name?(/^QuickBite/.test(fac.name)?'':'the ')+fac.name:'the client network',who=contact?`${contact.name} of ${facName}`:facName,brief=c.description;
     Object.assign(c,{id:`vox_contract_${n}_${Date.now().toString(36)}`,private:true,voxContract:true,clientName:'Vector Operations Exchange',agentName:'Mara Venn',
-      pay:Math.round(c.pay*2.2/50)*50,xp:Math.round(c.xp*1.5)});
+      pay:Math.round(c.pay*2.2/50)*50,xp:Math.round(c.xp*1.5),description:`Brief from ${who}, passed on by VOX: "${brief}"`});
     const P=this.voxPick.bind(this);
     this.enqueueMail({id:`vox_offer_${n}_${Date.now().toString(36)}`,from:'Mara Venn · Contractor Services, VOX',category:'vox',priority:'high',contract:c,
       subject:P(['Something off the books','A VOX job, if you want it','Paid properly, for once','One for you']),
@@ -2438,7 +2443,8 @@ class CampaignController {
                'The committee closed the factory file, but they did not close their wallet. This one pays properly.',
                'I have a contract here that I would rather give to someone who finishes things.',
                'Nothing world-ending this time. Just well paid.']),
-            `${c.title}. ${c.description}`,
+            `${c.title}. The client is ${who}. Their brief, word for word:`,
+            `"${brief}"`,
             `VOX rate: CR ${c.pay.toLocaleString()} and ${c.xp} XP.`,
             P(['Usual rules. Bring the drone back if you can.','Take it or leave it. I will not be offended either way.','The pay is real. The danger probably is too.'])],
       action:{type:'vox',label:'OPEN VOX CONTRACT'}});
@@ -2937,9 +2943,12 @@ class CampaignController {
     const key=this.items[id]?.icon||id;
     const paths={
       shieldBooster:'<path d="M24 3 40 9v12c0 11-6 18-16 24C14 39 8 32 8 21V9Z"/><path d="M17 20h14v12H17Z"/><path d="M20 17v3M28 17v3M20 32v3M28 32v3"/><path d="M24 22v8M20 26h8"/><path d="M12 13h5M31 13h5"/>',
-      homingMissile:'<path d="M8 25 35 11l5 5-14 27-5-13Z"/><path d="m21 30-9 8 4-12M27 22l8 8"/><circle cx="35" cy="16" r="2"/>',
+      // v3074 (Dave: graphics I don't like). A proper missile, nose up and right, fins at the tail and
+      // a lock reticle ahead of it.
+      homingMissile:'<g transform="rotate(-38 22 27)"><path d="M10 24h20l7 3-7 3H10Z"/><path d="M14 24l-5-6h4l5 6M14 30l-5 6h4l5-6"/><path d="M30 24v6"/><path d="M3 25h4M2 29h5" stroke-dasharray="2 2"/></g><circle cx="37" cy="11" r="5"/><path d="M37 3v4M37 15v4M29 11h4M41 11h4"/>',
       shieldExtender:'<path d="M24 3 40 9v12c0 11-6 18-16 24C14 39 8 32 8 21V9Z"/><path d="M24 13v16M16 21h16"/><path d="M8 10 3 8v12M40 10l5-2v12"/>',
-      shieldRecharger:'<path d="M24 4 39 10v11c0 10-6 17-15 22C15 38 9 31 9 21V10Z"/><path d="M16 26a9 9 0 1 1 4 5"/><path d="m14 29 6 2-2 6"/>',
+      // v3074: the shield with a charge arrow running round a bolt.
+      shieldRecharger:'<path d="M24 4 39 10v11c0 10-6 17-15 22C15 38 9 31 9 21V10Z"/><path d="M31.4 17.5A9 9 0 1 0 33 24"/><path d="M28 16.5l3.6 1 1-3.8"/><path d="M25 16l-4 8h5l-3 7"/>',
       laserCooler:'<path d="M8 14h32v20H8Z"/><path d="M14 20h20M14 28h20"/><path d="M16 9v5M24 7v7M32 9v5M16 34v5M24 34v7M32 34v5"/>',
       targetingComputer:'<circle cx="24" cy="24" r="13"/><circle cx="24" cy="24" r="4"/><path d="M24 4v8M24 36v8M4 24h8M36 24h8"/>',
       pulseLaser:'<path d="M4 20h18v8H4Z"/><path d="M22 22h8M22 26h8"/><path d="M32 22h12M32 26h12" stroke-dasharray="3 3"/><path d="M8 20v-5h8v5"/>',
@@ -2947,15 +2956,22 @@ class CampaignController {
       decoyFlare:'<circle cx="24" cy="12" r="5"/><path d="M24 17v24M24 41l-8-8M24 41l8-8"/><path d="M12 10l-6-3M36 10l6-3M14 18l-7 2M34 18l7 2"/>',
       overcharge:'<path d="M26 3 10 26h11l-4 19 19-27H25Z"/>',
       empBurst:'<circle cx="24" cy="24" r="5"/><circle cx="24" cy="24" r="12" stroke-dasharray="4 3"/><circle cx="24" cy="24" r="19" stroke-dasharray="3 5"/>',
-      clusterMissile:'<path d="M6 30 22 18l3 3-12 16Z"/><path d="M26 14l6-6M30 18l8-4M22 10l4-8M32 22l8 2"/>',
+      // v3074: a carrier missile low left breaking into four seekers fanning out ahead.
+      clusterMissile:'<g transform="rotate(-38 16 32)"><path d="M6 29h14l5 3-5 3H6Z"/><path d="M9 29l-3-4h3l3 4M9 35l-3 4h3l3-4"/></g><path d="M25 22l6-12M27 24l12-8M28 27l14-2M28 30l12 6" stroke-dasharray="2 3"/><path d="M29 12l2-2 1 3M37 15l2 1-2 2M40 23l2 2-3 1M38 34l2 2-3 0"/>',
       flightStabilizer:'<path d="M6 24h36M24 6v36"/><path d="m10 17 14-8 14 8-14 5Z"/><path d="m12 31 12 8 12-8"/>'
     };
     const body=paths[key]||'<path d="M8 8h32v32H8Z"/><path d="M13 24h22"/>';
     return `<svg ${common}>${body}</svg>`
   }
   frameIcon(frame){
-    const c=frame?.consumables||1,i=frame?.internals||1;
-    return `<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M5 30 24 8l19 22-19-7Z"/><path d="M11 30h26M24 23v14"/><text x="5" y="44">${c}/${i}</text></svg>`
+    // v3074 (Dave: graphics I don't like; picked from an audition). The frame from above with its
+    // hardpoints drawn on: a pod under the wings for each consumable, a square on the spine for each
+    // internal. This replaced the 2/1 font lettering, which came out bold and filled.
+    const c=clamp(frame?.consumables||1,1,5),i=clamp(frame?.internals||1,1,4);
+    const xs=({1:[24],2:[13.5,34.5],3:[13.5,24,34.5],4:[10.5,17.5,30.5,37.5],5:[10.5,17.5,24,30.5,37.5]})[c];
+    const pods=xs.map(x=>{const y=+(32-5*(1-Math.abs(x-24)/18)).toFixed(1);return `<path d="M${x-1.5} ${y}v6h3v-6"/>`}).join('');
+    const spine=Array.from({length:i},(_,k)=>`<path d="M22.5 ${12+k*3.8}h3v3h-3Z"/>`).join('');
+    return `<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M24 6 42 32l-18-5-18 5Z"/><path d="M24 6v6"/>${pods}${spine}</svg>`
   }
   marketProducts(){const order={frame:0,weapon:1,consumable:2,internal:3};return [...Object.values(this.frames).filter(f=>f.id!=='AX-1'&&!f.unique).map(f=>({...f,productType:'frame'})),...this.shop.map(it=>({...it,productType:it.slot}))].sort((a,b)=>a.tier-b.tier+(a.tier===b.tier?((order[a.productType]??9)-(order[b.productType]??9)||a.price-b.price):0))}
   // v2310 (Dave: the market was awkward). One filter row (kind tabs with counts, and

@@ -164,12 +164,17 @@
         <div class="uiScaleRow"><span>Text size</span><button class="uiScaleBtn" data-ui-scale="down" type="button" aria-label="Smaller text">A−</button><output id="uiScaleValue">100%</output><button class="uiScaleBtn" data-ui-scale="up" type="button" aria-label="Larger text">A+</button></div>
         <p class="optionNote">The terminal and the flight HUD scale with your screen. Text size adds to both. The [ and ] keys also change it while the terminal is open.</p>
 
+        <h3>Difficulty</h3>
+        <div id="difficultyRow" class="difficultyRow"></div>
+        <p id="difficultyNote" class="optionNote"></p>
+        <p class="optionNote">Every level pays the same. Change it at any time.</p>
+
         <h3>Campaign</h3>
         <p class="optionNote">Saves belong to this browser at this address. Save to a file to keep a backup, or to move the campaign to another browser or to the online copy.</p>
         <div class="saveFileRow"><button id="campaignExport" type="button">Save to file</button><button id="campaignImport" type="button">Load from file</button><input id="campaignImportFile" type="file" accept=".json,application/json" hidden></div>
         <p class="optionNote">Reset removes Agent X campaign progress, money, XP, reputation, equipment and purchased skills.</p>
         <button id="campaignReset" class="dangerOption" type="button">Reset campaign</button>
-        <p class="optionNote buildInfo">Build v3060</p>
+        <p class="optionNote buildInfo">Build v3077</p>
 
         <h3>Sound mixer</h3>
         <p class="optionNote">Adjust the overall game mix. Individual sound-effect and music-track audition trims are available in the local development tab.</p>
@@ -247,7 +252,7 @@
               <span>Xeno migration</span><span>Huge, harmless drifters with a hornet escort. Fly alongside three of them to scan them for Helix. Do not fire on them, or Helix hears of it and the escort attacks.</span>
               <span>Minelayer crew</span><span>Pirates seeding a lane with mines. They see you as soon as you see them, so it is a fight. Kill the minelayer first. OSD pays a little and remembers it.</span>
               <span>Cargo spill</span><span>A Free Traders job: a hauler's cargo is adrift across a lane. Fly straight through the pods to scoop them. Pirate scavengers arrive a few seconds in and go for the pods, not you, until you shoot them. Pay and standing follow how much you bring home.</span>
-              <span>Customs run</span><span>A Jackals job: fly unmanifested cargo through a Customs scanner picket. Each ring has lit arms sweeping round it. Cross every ring inside it and in a dark gap between the arms and you earn a bonus. Cross on an arm, or go round the ring, and you are scanned: interceptors come for you after the last ring and the job pays less.</span>
+              <span>Customs run</span><span>A Jackals job: fly an unmanifested case through a Customs picket of three scanner rings. Each ring has lit arms sweeping round it. Cross inside the ring, in a dark gap between the arms. Cross on an arm, or go round the ring, and you are scanned: interceptors come for you at once and the job pays less. Clear all three rings unseen for a bonus. Then fly within range of the Jackal fence, keep her on screen, and the case is handed over by tractor beam.</span>
               <span>Convoy escort</span><span>A board job: keep a slow freighter alive across a pirate lane. Raiders go for the freighter, not you, until you shoot them. Two to four waves, more at higher risk, and the freighter patches itself a little between them. If it is lost the job still ends, at half the fee.</span>
               <span>Dormant lattice</span><span>Sleeping ghost constructs across the route. Fly through without firing and without brushing a core and it never wakes. Wake it and clear it for OSD's thanks. A Lattice Survey job asks for the opposite of a fight: the lattice has three shells, and you scan three cores in each from close range and leave it asleep. The outer shell is spread wide, the inner shell comes in pairs to fly between, and the heart sits close to your line, so weave. Wake it and you must destroy it, for half the fee and no bounties.</span>
             </div>
@@ -259,11 +264,12 @@
             <p>Open plains and dune fields match the world you saw from orbit, and the contract names it.</p>
             <div class="guideKeys guideTerms">
               <span>World types</span><span>Green is forest, blue wetland, cyan ice, magenta crystal, yellow and orange dry rock. Some orange worlds are still volcanic. Moons are cratered.</span>
-              <span>Weather</span><span>Blizzards on ice, dust storms on dry worlds, ash falls on volcanic ones. The far edge fades into it, so watch the nav marker.</span>
+              <span>Weather</span><span>Blizzards on ice, dust storms on dry worlds, ash falls on volcanic ones.</span>
               <span>DISTRESS marker</span><span>A stranded ground crew off the route, in magenta. Fly over it to relay their position for a little standing with your client.</span>
               <span>CRASH SITE</span><span>A smoking wreck worth a pass: salvage rights, sometimes a survivor, sometimes nothing left.</span>
               <span>Survey points</span><span>On survey jobs, fly over every marker before the town will see you. Crash Recoveries and Relay Repairs work the same way, with wrecks and relay masts.</span>
-              <span>Walkers and tanks</span><span>Idle groups patrol together. Heavy walkers fall at the knees.</span>
+              <span>Walkers and tanks</span><span>Idle groups patrol together. Heavy walkers fall at the knees. On the plains a patrol leaves you alone unless you fly close or fire on it. Destroy it for a little extra pay.</span>
+              <span>Jammer crawler</span><span>Relay jobs only, now and then. A tracked jammer drives from mast to mast undoing your resets. Kill it, or reset the last masts before it gets to them.</span>
               <span>Core samples</span><span>Moon jobs only. Each core site sits in a crater, and the sampler only reaches from low down: hold down as you cross the bowl. Too high and the site stays open, so come round for another pass.</span>
             </div>
           </div>
@@ -538,6 +544,7 @@
 </div>
 <script src="agentx-vector-font.js"></script>
 <script src="core.js"></script>
+<script src="difficulty.js"></script>
 <script src="asteroids.js"></script>
 <script src="mission-templates.js"></script>
 
@@ -585,6 +592,7 @@
 <script src="system-osd-fort.js"></script>
 <script src="system-quickbite-hub.js"></script>
 <script src="system-jackal-drop.js"></script>
+<script src="system-fence-ship.js"></script>
 <script src="system-carrier-intercept.js"></script>
 <script src="system-taco-beacon.js"></script>
 <script src="helix-biolab.js"></script>
@@ -598,6 +606,8 @@
 <script src="environment-canyon.js"></script>
 <script src="environment-sites.js"></script>
 <script src="environment-surface-tiles.js"></script>
+<script src="environment-ice.js"></script>
+<script src="plains-armour.js"></script>
 
 <!-- Core engine controllers -->
 <script src="core-world.js"></script>
