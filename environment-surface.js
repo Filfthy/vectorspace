@@ -304,6 +304,7 @@ function critterMechMesh(c){
   return c.mesh=mesh
 }
 
+const footprintCache=new WeakMap();   // mesh -> its widest reach along the ground (footprintR)
 class SurfaceDestinationApproachController {
   constructor(){this.reset()}
   reset(){
@@ -499,7 +500,7 @@ class SurfaceDestinationApproachController {
     // v2210: pieces at most three cells wide, each sorted by its own depth, and a piece with
     // a point off to the side or behind the camera still draws the rest of itself (before,
     // the whole run was dropped, so near hills often hid nothing and trees showed through).
-    const h=this.hills;if(!h)return;const strip=4,grid=8,far=250,col=landingWorldColour(),CH=3;
+    const h=this.hills;if(!h)return[];const strip=4,grid=8,far=250,col=landingWorldColour(),CH=3,pieces=[];
     // v3029: with the land endless, the pieces come from a window round the drone (it can face
     // any way), and only those inside the view are built, so it costs about what the band did.
     // v3032 (Dave: glitchy crater, trees too): the rows of pieces always run across the view.
@@ -519,8 +520,8 @@ class SurfaceDestinationApproachController {
         // drawn after it, or the piece paints over the foot of a tree or a crater on its far side.
         const run=as.slice(i,j+1),a0=run[0],a1=run[run.length-1],dc=(a,bb)=>{const[x,z]=P(a,bb);return camPoint([x,this.groundY+this.hillGrid(x,z),z-travel])[2]};
         const dMid=dc((a0+a1)/2,b+strip/2),d=Math.max(dMid,dc(a0,b),dc(a1,b),dc(a0,b+strip),dc(a1,b+strip));
-        if(dMid>.5&&d>minDepth&&d<=maxDepth){const w0=b,w1=b+strip;
-          scene.push({z:d,draw:()=>{
+        if(dMid>.5&&d>minDepth&&d<=maxDepth){const w0=b,w1=b+strip,[xa,za]=P(a0,w0),[xb,zb]=P(a1,w1);
+          scene.push(pieces[pieces.length]={z:d,hill:{x0:Math.min(xa,xb),x1:Math.max(xa,xb),z0:Math.min(za,zb),z1:Math.max(za,zb)},draw:()=>{
             const back=run.map(a=>hp(a,w1)),front=run.map(a=>hp(a,w0));
             ctx.save();ctx.lineWidth=VECTOR_LINE_WIDTH;
             for(let s0=0;s0<run.length;){
@@ -538,6 +539,7 @@ class SurfaceDestinationApproachController {
         i=j
       }
     }
+    return pieces   // v3079: appendScenery moves the pieces under rocks and trees ahead of them
   }
   meshBaseY(mesh){
     if(this.baseCache.has(mesh))return this.baseCache.get(mesh);
@@ -1069,7 +1071,7 @@ class SurfaceDestinationApproachController {
   }
   appendScenery(scene,{minDepth=-Infinity,maxDepth=Infinity}={}){
     if(!Array.isArray(scene))return scene;
-    this.appendHillStrips(scene,{minDepth,maxDepth});
+    const strips=this.appendHillStrips(scene,{minDepth,maxDepth})||[];
     if(this.stackField)this.appendStacks(scene,{minDepth,maxDepth});
     // v2200: on rolling ground each fissure lies on the slope and is sorted in with the hills
     // (just ahead of the strip it lies on), so a hill in front hides it.
@@ -1097,6 +1099,15 @@ class SurfaceDestinationApproachController {
       // Store the camera depth on the painter entry, not as render order hidden
       // inside drawTrees(). This lets a destination object (the tutorial bunker)
       // and its foreground scenery participate in one far-to-near surface list.
+      // v3079 (Dave: the big rock gets cut off and flicks in and out). A hill piece under the
+      // front half of a wide rock sorted as nearer than the rock (the rock sorts by its centre),
+      // so its black fill painted over the rock's foot, and as the drone moved the order flipped
+      // back and forth. Every hill piece the rock stands on is now drawn before it; hills truly
+      // in front still hide it, and rocks and trees still sort among themselves by their centres.
+      // A tree stands on its trunk, not its crown, so it counts a third of its spread.
+      const foot=this.footprintR(t)*(t.kind==='rock'?1:.35);
+      if(foot>0)for(const e of strips){const h=e.hill;if(t.x+foot<h.x0||t.x-foot>h.x1||t.worldZ+foot<h.z0||t.worldZ-foot>h.z1)continue;
+        const cx=clamp(t.x,h.x0,h.x1),cz=clamp(t.worldZ,h.z0,h.z1);if(Math.hypot(cx-t.x,cz-t.worldZ)<foot&&e.z<d+.01)e.z=d+.01}
       scene.push({z:d,draw:()=>{
         if(t.kind==='rock'){
           drawMesh({type:'plainsRock',x:t.x,y:t.y,z,s:t.s,mx:t.mx||1,my:t.my||1,mz:t.mz||1,rot:t.rot||[0,0,0]},t.mesh,t.col||C.o,clamp(1.02-d/220,.28,.84));
@@ -1107,6 +1118,13 @@ class SurfaceDestinationApproachController {
       }})
     }
     return scene
+  }
+  // How far a piece of scenery reaches out from its centre along the ground (its mesh's widest
+  // point times its scale), kept per mesh.
+  footprintR(t){
+    const m=t.mesh;if(!m?.v)return 0;
+    let r=footprintCache.get(m);if(r==null){r=0;for(const v of m.v)r=Math.max(r,Math.hypot(v[0],v[2]));footprintCache.set(m,r)}
+    return r*t.s*Math.max(t.mx||1,t.mz||1)
   }
   appendTrees(scene,options={}){return this.appendScenery(scene,options)} // compatibility
   drawTrees(options={}){

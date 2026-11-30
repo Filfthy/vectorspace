@@ -105,27 +105,30 @@ Files
 VECTOR SPACE ACTION MONTAGE
 ===========================
 
-A 2:16 release montage cut to Verdi's Dies irae (the game's own track,
-music/violent/diesirae.ogg). Action only, no title cards, with the game's
-HUD on: it is the game being played. Every shot is a real job launched in
-the game, taken to the right stage and flown a few seconds by a pilot
-before the cut, then staged so the action fills the frame (fighters 20 to
-50 units ahead, walkers about 32 away, rocks close, stations off to one side).
+A 2:02 release montage cut to Verdi's Dies irae: the ICBSA disc of the Teatro Reale
+dell'Opera di Roma (La voce del padrone), from Wikimedia Commons under CC BY-SA 4.0,
+restored by dies-irae/restore.py and trimmed to montage-diesirae.ogg. Action only, no
+title cards, with the game's HUD on: it is the game being played. Every shot is a real
+job launched in the game, taken to the right stage and flown a few seconds by a pilot
+before the cut, then staged so the action fills the frame (fighters 20 to 50 units
+ahead, walkers about 32 away, rocks close, stations off to one side).
 
-  0:00-1:19  the tutti: one shot per bass drum stroke, then quick cuts:
+  0:00-1:08  the tutti: one shot per bass drum stroke, then quick cuts:
              dogfights (Jackal's Crown, Ripper, pirates, xenos, hijacked
              drones, ghosts, rogues), dune and ice armour, deep core
              pylons, the swamp corridor, Taco Beacon pirates, a crystal
              world, a convoy escort, Drifters Rest and Tanktown under
-             attack, customs rings, the factory assault, a cargo spill
-  1:19-2:16  the hush: longer shots: the Crossroads minefield, the xeno
-             nest, the lattice survey, the swamp plains, a wreck in the
-             asteroids, Meridian Farm, a last walker on the dunes, fade out
+             attack, customs rings, the factory assault, an armour patrol
+             on canyon world plains, a cargo spill
+  1:08-1:57  the hush: longer shots: the Crossroads minefield, the xeno
+             nest, the lattice survey, the forest corridor run, low over
+             canyon world plains to the canyon mouth, a wreck in the
+             asteroids, the run from the nest, the hive torn apart, fade out
 
 Open it with ?promo=montage:
-  ?promo=montage&play          live with the music (&from=79.6 starts at the hush)
+  ?promo=montage&play          live with the music (&from=67.93 starts at the hush)
   ?promo=montage&dpr=1.5       for rendering: PromoDirector.exportSfx(), then
-                               PromoDirector.renderRange('montage',-1,141.3) and
+                               PromoDirector.renderRange('montageicbsa',-1,121.8) and
                                Promo.saveText('sfx','log.json',JSON.stringify(PromoDirector.sfxLog))
   It opens with a one-second lead-in before the song: the game's destruction static
   with its crackle and blip, clearing to "Vector Space" as Sonia says it
@@ -134,13 +137,16 @@ Open it with ?promo=montage:
   python promo/mix-montage-audio.py     builds promo/out/montage-audio.wav (music, Sonia,
                                         the crackles) and montage-audio-sfx.wav (plus
                                         every game sound, logged during the render)
-  bash promo/make-video.sh promo/out/montage promo/out/montage-audio.wav promo/out/vector-space-montage.mp4
-  bash promo/make-video.sh promo/out/montage promo/out/montage-audio-sfx.wav promo/out/vector-space-montage-game-sounds.mp4
+  bash promo/make-video.sh promo/out/montageicbsa promo/out/montage-audio.wav promo/out/vector-space-montage-icbsa.mp4
+  bash promo/make-video.sh promo/out/montageicbsa promo/out/montage-audio-sfx.wav promo/out/vector-space-montage-icbsa-game-sounds.mp4
 
 Files
   montage-song.js     the track and its two sections
   montage-scenes.js   the shot list (cut times), the staging and the pilots
 
-The music is a 1959 recording (Serafin, Rome Opera). It is public domain in
-Europe but may still be protected in the US, so a video platform may claim
-or mute it.
+The music used to be the game's own track (music/violent/diesirae.ogg), the 1959
+Serafin recording, which Facebook matched to Warner. The ICBSA disc replaces it here, so
+the montage is shared under CC BY-SA 4.0 like its music. Credit for the description:
+  Music: Verdi, Messa da Requiem, Dies irae. Recording: Orchestra and Choir of the
+  Teatro Reale dell'Opera di Roma, ICBSA via Wikimedia Commons, CC BY-SA 4.0, restored
+  and edited. This video is licensed CC BY-SA 4.0.

@@ -151,6 +151,7 @@ D.renderRange=async(folder,t0,t1,every=1)=>{
   // Several frames upload at once; drawing waits only when too many are still in flight.
   const inflight=[];D.stop=false;
   while(D.clock<t1-1e-6&&!D.stop){
+    if(canvas.width!==Promo.CAP.w||canvas.height!==Promo.CAP.h)throw new Error(`canvas changed to ${canvas.width}x${canvas.height} at ${D.clock.toFixed(2)}`);
     const f=D.frame,draw=(f%every)===0;D.step(true);
     if(draw){inflight.push(Promo.save(folder,`f${String(f+(SONG.frameOffset||0)).padStart(5,'0')}.jpg`));n++}
     while(inflight.length>8)await inflight.shift()

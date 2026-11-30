@@ -8,7 +8,11 @@ const Q=new URLSearchParams(location.search);
 const CAP={w:+Q.get('w')||1920,h:+Q.get('h')||1080};
 // Render at one canvas pixel per CSS pixel; the pane is sized to the video (1920x1080).
 // Live playback (&play) keeps the screen's own pixel ratio, so a scaled display stays sharp.
-if(Q.has('dpr')||!Q.has('play')){Object.defineProperty(window,'devicePixelRatio',{get:()=>+Q.get('dpr')||1,configurable:true});resize()}
+// A render also pins the stage to the video's size in CSS pixels, so the game's view keeps its
+// shape whatever happens to the window (a pane that changes size mid-render used to resize the
+// canvas, and every later frame was squeezed into the video's frame, stretched sideways).
+if(Q.has('dpr')||!Q.has('play')){Object.defineProperty(window,'devicePixelRatio',{get:()=>+Q.get('dpr')||1,configurable:true});
+  const dpr=+Q.get('dpr')||1;Object.assign(stage.style,{inset:'auto',left:'0',top:'0',width:CAP.w/dpr+.5+'px',height:CAP.h/dpr+.5+'px'});resize()}   // +.5: a zoomed window measures a hair under, and resize() floors it
 const capCanvas=document.createElement('canvas');capCanvas.width=CAP.w;capCanvas.height=CAP.h;
 const capCtx=capCanvas.getContext('2d',{alpha:false});
 // The game canvas plus the bloom layer, composited the way the page's CSS does it

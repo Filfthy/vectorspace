@@ -11,7 +11,7 @@ ROOT = os.path.dirname(HERE)
 OUT = os.path.join(HERE, 'out')
 SR = 44100
 LEAD = 1.0          # the video starts one second before the song (PROMO_SONG.start = -1)
-LENGTH = 141.3 + LEAD
+LENGTH = 121.8 + LEAD   # PROMO_SONG.videoEnd
 VOICE_AT = .4       # song time of Sonia's "Vector Space"
 VOICE_GAIN = 1.6
 SFX_GAIN = .32      # game sounds sit under the music
@@ -34,7 +34,7 @@ def write(path, track):
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())
 
 music = np.zeros((int(LENGTH * SR), 2), np.float32)
-place(music, decode(os.path.join(ROOT, 'music', 'violent', 'diesirae.ogg')), LEAD)
+place(music, decode(os.path.join(HERE, 'montage-diesirae.ogg')), LEAD)
 place(music, decode(os.path.join(HERE, 'vectorspace-title.mp3')), LEAD + VOICE_AT, VOICE_GAIN)
 
 # The game's effects, one WAV each (exported as base64 text by the capture server).

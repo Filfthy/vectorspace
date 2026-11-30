@@ -2,7 +2,7 @@
 // The release montage: action only, the game's own HUD on, cut to Verdi's Dies irae.
 // Every shot is a real job launched in the game, taken to the right stage, flown for a few
 // seconds by a pilot before the cut (so it opens mid-action), then flown on camera. Loud cuts
-// land on the drum strokes of the tutti; the hush from 1:19 gets fewer, longer, tenser shots.
+// land on the drum strokes of the tutti; the hush from 1:08 gets fewer, longer, tenser shots.
 // Open with ?promo=montage&play (live) or render with PromoDirector.renderRange.
 (()=>{
 const D=globalThis.PromoDirector;if(!D||!PROMO_SONG.montage)return;
@@ -24,11 +24,12 @@ function resetGame(){
 // name a weapon keep theirs).
 const KIT=['laser5','scatter5','rail5','laser4','scatter4','rail4'];
 try{const st=campaign.state;if(!st.ownedFrames.includes('AX-5A'))st.ownedFrames.push('AX-5A');st.frameLoadouts['AX-5A']=st.frameLoadouts['AX-5A']||campaign.blankFrameProfile();st.drone='AX-5A';st.xp=Math.max(st.xp||0,campaign.xpForLevel?.(20)||0)}catch(_){}
-function launch(id,faction,{stage,edit,world,weapon=null,risk=4,jump=null}={}){
+// setting picks a ground job's place (forest, swamp, canyon).
+function launch(id,faction,{stage,edit,world,setting=null,weapon=null,risk=4,jump=null}={}){
   weapon=weapon||KIT[((D.scene?.seed||9000)-9000)%KIT.length];   // fixed per shot, so every play and render match
   resetGame();
   if(world)window.landingWorldColour=()=>world;
-  const m=campaign.makeDevTemplatePreview(id,faction);if(!m)throw new Error('no template '+id);
+  const m=campaign.makeDevTemplatePreview(id,faction,setting);if(!m)throw new Error('no template '+id);
   m.routeEncounter=null;m.risk=risk;m.modules=m.modules.filter(x=>x.type!=='template_encounter'&&!x.routeEncounter);edit?.(m);m.stages=m.modules.map(x=>x.label);
   campaign.launchDevTemplateTest(id,faction,{mission:m});
   campaign.activeWeapon=weapon;paused=false;document.body.classList.remove('paused');invulnerable=true;
@@ -90,6 +91,16 @@ function stageGround(dist=32){
   const G=groundAssault,live=G.units.filter(u=>!u.dead&&u.state==='alive');if(!live.length)return;
   let u=live[0],bd=1e9;for(const x of live){const d=G.planarToShip(x);if(d<bd){bd=d;u=x}}
   const h=Math.atan2(u.x-shipX,u.wz-travel);shipX=u.x-Math.sin(h)*dist;travel=u.wz-Math.cos(h)*dist;viewYaw=h;G.lastTravel=travel;gT=u;G.alt=Math.max(G.alt||0,2.6);viewPitch=0   // and clear of the new ground
+}
+// An armour patrol on a world's plains: the game deals one about one landing in three, so the shot
+// asks for one, then puts the drone dist out from its nearest unit, facing it, and the patrol
+// turns to fight (as it does when fired on).
+function forcePatrol(){const A=plainsArmour,r=Math.random;let k=0;Math.random=()=>k++===0?.1:r();try{A.setupPlains(surfaceDestination)}finally{Math.random=r}}
+function stagePatrol(dist=34){
+  const G=plainsArmour,live=G.units.filter(u=>!u.dead&&u.state==='alive');if(!live.length)return;
+  let u=live[0],bd=1e9;for(const x of live){const d=G.planarToShip(x);if(d<bd){bd=d;u=x}}
+  const h=Math.atan2(u.x-shipX,u.wz-travel)+.2;shipX=u.x-Math.sin(h)*dist;travel=u.wz-Math.cos(h)*dist;viewYaw=Math.atan2(u.x-shipX,u.wz-travel);viewPitch=0;G.lastTravel=travel;gT=u;
+  for(const x of G.units){x.provoked=true;x.hp*=3}   // it lasts the shot
 }
 // A station job: the station hangs ahead and to one side, the attackers between it and us.
 function stageStation(at=[24,-3,200]){const w=cameraPointToWorld(at);stationDelivery.station={x:w[0],y:w[1],z:w[2]};stageFighters()}
@@ -176,8 +187,9 @@ function hostTarget(){
 }
 // Armour field: a live unit ahead, its knees first, else its hull.
 let gT=null;
+const patrolFight=()=>globalThis.plainsArmour?.live?.()&&plainsArmour.units.some(u=>u.provoked&&!u.dead);
 function ground(dt){
-  const G=groundAssault,live=u=>u&&!u.dead&&u.state==='alive';
+  const G=groundAssault?.active?groundAssault:plainsArmour,live=u=>u&&!u.dead&&u.state==='alive';
   if(G.leadIn)return true;
   const err=u=>wrapAngle(Math.atan2(u.x-shipX,u.wz-travel)-viewYaw);
   if(gT&&(!live(gT)||!G.units.includes(gT)||Math.abs(err(gT))>1.3||G.planarToShip(gT)<12))gT=null;
@@ -276,7 +288,7 @@ function player(dt){
   for(const f of fighters)if(f.ghost&&!f.dead&&f.hp>4)f.hp=4;
   if(routeDiversion?.active&&routeDiversion.state==='customs')return customs(dt);
   if(phase==='forest'&&forest?.active)return corridorRun(dt);
-  if(groundAssault?.active&&ground(dt))return;
+  if((groundAssault?.active||patrolFight())&&ground(dt))return;
   const bolt=nestQuiet()?null:boltTarget(),host=hostTarget();
   let pick=null;
   if(bolt&&(lockKind==='bolt'||lockT>.55||bolt.urgent||!host))pick=bolt;
@@ -296,52 +308,58 @@ function player(dt){
 // Each: song time it cuts in, a seed, and how it is set up. A shot lasts until the next one.
 const fightJob=(profile,{weapon='laser1',target=60,hp=12,risk=5}={})=>({setup(){launch('fighters','security',{stage:'fighters',weapon,risk,edit:m=>{const f=m.modules.find(x=>x.type==='fighters');if(f){f.profile=profile;f.target=target;f.fighterHp=hp;f.encounterChance=1}}})},pilot:player,warm:3.5,stage:()=>stageFighters()});
 const SHOTS=[
-  // The tutti: the five bass drum strokes, one shot each
+  // Cut times are song times in promo/montage-diesirae.ogg (the ICBSA disc, trimmed so the first
+  // drum stroke falls at 1.62 s).
+  // The tutti: the four bass drum strokes, one shot each, then the beats after them
   {t:0,    ...fightJob('pirate',{weapon:'jackalsCrown'}),warm:4},   // opens on the first note (PROMO_SONG.start)
-  {t:2.50, setup(){launch('dune_armour_clearance','security',{stage:'dune_assault',world:C.y,weapon:'ripper'})},pilot:player,stage:()=>stageGround(),warm:9},
-  {t:3.35, setup(){launch('asteroids','trade',{stage:'asteroids'})},pilot:player,stage:()=>stageRocks(),warm:4},
-  {t:4.15, ...fightJob('xeno'),warm:4},
-  {t:4.95, setup(){launch('deep_core','security',{stage:'deep_core_surface',world:C.o})},pilot:player,stage:()=>stagePylons(),warm:7},
-  {t:5.85, ...fightJob('hijacked',{weapon:'jackalsCrown'}),warm:5},
-  {t:8.20, setup(){launch('swamp_relay_delivery','trade',{stage:'forest_corridor'})},pilot:player,warm:6},
-  {t:17.24,setup(){launch('ice_field_armour','security',{stage:'dune_assault',world:C.c})},pilot:player,stage:()=>stageGround(),warm:10},
-  {t:20.04,setup(){launch('taco_run','quickbite',{stage:'taco_asteroid_delivery'})},pilot:player,stage:()=>stageFighters(),warm:6},
-  {t:22.99,...fightJob('ghost'),warm:6},
-  {t:29.80,setup(){launch('penthouse_delivery','jackals',{stage:'urban_penthouse_delivery'})},pilot:player,warm:5},   // the traffic run
+  {t:2.38, setup(){launch('dune_armour_clearance','security',{stage:'dune_assault',world:C.y,weapon:'ripper'})},pilot:player,stage:()=>stageGround(),warm:9},
+  {t:3.12, setup(){launch('asteroids','trade',{stage:'asteroids'})},pilot:player,stage:()=>stageRocks(),warm:4},
+  {t:3.81, ...fightJob('xeno'),warm:4},
+  {t:4.53, setup(){launch('deep_core','security',{stage:'deep_core_surface',world:C.o})},pilot:player,stage:()=>stagePylons(),warm:7},
+  {t:5.13, ...fightJob('hijacked',{weapon:'jackalsCrown'}),warm:5},
+  {t:7.18, setup(){launch('remote_delivery','trade',{setting:'swamp',stage:'forest_corridor'})},pilot:player,warm:6},
+  {t:14.97,setup(){launch('ice_field_armour','security',{stage:'dune_assault',world:C.c})},pilot:player,stage:()=>stageGround(),warm:10},
+  {t:17.32,setup(){launch('taco_run','quickbite',{stage:'taco_asteroid_delivery'})},pilot:player,stage:()=>stageFighters(),warm:6},
+  {t:19.92,...fightJob('ghost'),warm:6},
+  {t:25.92,setup(){launch('penthouse_delivery','jackals',{stage:'urban_penthouse_delivery'})},pilot:player,warm:5},   // the traffic run
   // Meridian Farm under attack: the station placed ahead, its attackers left where the game
   // sends them (fighters moved by hand slide backwards).
-  {t:34.83,setup(){launch('station_defence','helix',{stage:'station_defence_recovery',edit:m=>{m.modules[0].relayVariant='farm'}})},pilot:player,warm:6,
+  {t:30.17,setup(){launch('station_defence','helix',{stage:'station_defence_recovery',edit:m=>{m.modules[0].relayVariant='farm'}})},pilot:player,warm:6,
     stage:()=>{const w=cameraPointToWorld([22,-4,180]);stationDelivery.station={x:w[0],y:w[1],z:w[2]}}},
-  {t:38.48,setup(){launch('station_defence','trade',{stage:'station_defence_recovery',edit:m=>{m.modules[0].relayVariant='hab'}})},pilot:player,stage:()=>stageStation(),warm:5},
-  {t:40.73,setup(){launch('customs_run','jackals',{stage:'route_diversion'})},pilot:player,warm:6},
-  {t:42.58,...fightJob('rogue',{weapon:'jackalsCrown'}),warm:4},
-  {t:46.88,setup(){launch('factory_strike','security',{stage:'factory_assault',world:C.o})},pilot:player,stage:()=>stageFactory(),warm:9},
-  {t:51.18,setup(){launch('dune_armour_clearance','jackals',{stage:'dune_assault',world:C.y,weapon:'jackalsCrown'})},pilot:player,stage:()=>stageGround(),warm:14},
-  {t:54.03,setup(){launch('deep_core','security',{stage:'deep_core_surface',world:C.o,jump:'trench'})},pilot:player,warm:5},
-  {t:57.32,setup(){launch('cargo_spill','trade',{stage:'route_diversion'})},pilot:player,stage:()=>stageFighters(),warm:12},
-  {t:59.47,setup(){launch('station_defence','security',{stage:'station_defence_recovery',edit:m=>{m.modules[0].relayVariant='fuel'}})},pilot:player,stage:()=>stageStation(),warm:6},
+  {t:33.26,setup(){launch('station_defence','trade',{stage:'station_defence_recovery',edit:m=>{m.modules[0].relayVariant='hab'}})},pilot:player,stage:()=>stageStation(),warm:5},
+  {t:35.06,setup(){launch('customs_run','jackals',{stage:'route_diversion'})},pilot:player,warm:6},
+  {t:36.56,...fightJob('rogue',{weapon:'jackalsCrown'}),warm:4},
+  {t:40.21,setup(){launch('factory_strike','security',{stage:'factory_assault',world:C.o})},pilot:player,stage:()=>stageFactory(),warm:9},
+  // An armour patrol on the plains of a canyon world, the mesas behind it.
+  {t:43.86,setup(){launch('recon_sweep','security',{setting:'canyon',stage:'surface_destination_approach',risk:7,weapon:'jackalsCrown'});forcePatrol()},pilot:player,stage:()=>stagePatrol(60),warm:3},
+  {t:46.46,setup(){launch('deep_core','security',{stage:'deep_core_surface',world:C.o,jump:'trench'})},pilot:player,warm:5},
+  {t:48.96,setup(){launch('cargo_spill','trade',{stage:'route_diversion'})},pilot:player,stage:()=>stageFighters(),warm:12},
+  {t:50.71,setup(){launch('station_defence','security',{stage:'station_defence_recovery',edit:m=>{m.modules[0].relayVariant='fuel'}})},pilot:player,stage:()=>stageStation(),warm:6},
   // The xeno queen in her chamber, spitting from every wall (her real hull, and a gun that
   // cannot finish her in the shot).
-  {t:62.32,setup(){launch('nest_clearance','helix',{stage:'xeno_nest',weapon:'laser5'});xenoNest.beginCore();xenoNest.beginRegulatorChamber()},pilot:player,warm:2.5},
-  {t:64.77,setup(){launch('asteroids','jackals',{stage:'asteroids'})},pilot:player,stage:()=>stageRocks(),warm:8},
-  {t:68.47,setup(){launch('deep_core','jackals',{stage:'deep_core_surface',world:C.o,jump:'reactor',weapon:'ripper'})},pilot:player,warm:.3},
-  {t:71.27,setup(){launch('deep_core','helix',{stage:'deep_core_surface',world:C.c})},pilot:player,stage:()=>stagePylons(),warm:10},
+  {t:53.31,setup(){launch('nest_clearance','helix',{stage:'xeno_nest',weapon:'laser5'});xenoNest.beginCore();xenoNest.beginRegulatorChamber()},pilot:player,warm:2.5},
+  {t:55.05,setup(){launch('asteroids','jackals',{stage:'asteroids'})},pilot:player,stage:()=>stageRocks(),warm:8},
+  {t:58.30,setup(){launch('deep_core','jackals',{stage:'deep_core_surface',world:C.o,jump:'reactor',weapon:'ripper'})},pilot:player,warm:.3},
+  {t:60.95,setup(){launch('deep_core','helix',{stage:'deep_core_surface',world:C.c})},pilot:player,stage:()=>stagePylons(),warm:10},
   // The drone is lost at the end of the tutti: the game's destruction static runs into the hush.
-  {t:77.12,...fightJob('ghost',{weapon:'jackalsCrown'}),warm:8,pilot:dt=>{
+  {t:65.60,...fightJob('ghost',{weapon:'jackalsCrown'}),warm:8,pilot:dt=>{
     if(mode==='dead')return;player(dt);
-    if(D.clock>=78.3){D.allowDeath=true;shield=0;game.damage('HULL BREACH');try{if(deathDebriefTimer){clearTimeout(deathDebriefTimer);deathDebriefTimer=0}}catch(_){}}}},
+    if(D.clock>=66.60){D.allowDeath=true;shield=0;game.damage('HULL BREACH');try{if(deathDebriefTimer){clearTimeout(deathDebriefTimer);deathDebriefTimer=0}}catch(_){}}}},
   // The hush: fewer, longer, tenser shots
-  {t:79.60,setup(){launch('secure_terminal_intrusion','security',{stage:'station_minefield_approach'})},pilot:player,warm:4},
-  {t:88.50,setup(){launch('nest_clearance','helix',{stage:'xeno_nest'})},pilot:player,warm:22},
-  {t:97.00,setup(){launch('lattice_survey','helix',{stage:'route_diversion'})},pilot:player,warm:14},
-  {t:105.0,setup(){launch('forest_cabin_delivery','trade',{stage:'forest_corridor'})},pilot:player,warm:5},
-  {t:113.0,setup(){launch('wreck_recovery','trade',{stage:'asteroid_wreck_recovery'})},pilot:player,warm:4},
+  {t:67.93,setup(){launch('secure_terminal_intrusion','security',{stage:'station_minefield_approach'})},pilot:player,warm:4},
+  {t:74.95,setup(){launch('nest_clearance','helix',{stage:'xeno_nest'})},pilot:player,warm:22},
+  {t:83.14,setup(){launch('lattice_survey','helix',{stage:'route_diversion'})},pilot:player,warm:14},
+  // The forest corridor run, back in (Dave: the video needs the forest run).
+  {t:87.25,setup(){launch('remote_delivery','trade',{setting:'forest',stage:'forest_corridor'})},pilot:player,warm:5},
+  // Low over the plains of a canyon world, the bluffs and the canyon mouth ahead.
+  {t:90.97,setup(){launch('remote_data','trade',{setting:'canyon',stage:'surface_destination_approach'})},pilot:player,warm:8.38},   // same stretch of flight as before, cut in later
+  {t:95.59,setup(){launch('wreck_recovery','trade',{stage:'asteroid_wreck_recovery'})},pilot:player,warm:4},
   // Out of the nest to the observation point with the swarm turned hostile, into the finale.
-  {t:121.0,setup(){launch('nest_clearance','helix',{stage:'xeno_nest'});xenoNest.beginObservationRun()},pilot:player,warm:1.5},
+  {t:102.68,setup(){launch('nest_clearance','helix',{stage:'xeno_nest'});xenoNest.beginObservationRun()},pilot:player,warm:1.5},
   // The finale: the xeno hive torn apart by its own swarm, watched from the observation point.
   // As in the game: out of the nest mouth, the run to the observation point with the swarm
   // turned hostile, the autopilot turn to face the hive, then the hold as it is torn apart.
-  {t:125.6,setup(){launch('nest_clearance','helix',{stage:'xeno_nest'});xenoNest.beginObservationRun();
+  {t:106.88,setup(){launch('nest_clearance','helix',{stage:'xeno_nest'});xenoNest.beginObservationRun();
     for(let i=0;i<60*30&&xenoNest.state==='observationRun';i++){player(1/30);update(1/30)}},pilot:()=>{},warm:2.4}
 ];
 SHOTS.forEach((s,i)=>{
