@@ -581,7 +581,7 @@ class GroundAssaultController{
     if(K.legs){
       u.poseKnees=[];
       K.legs.forEach((L,i)=>{
-        const hip=B(L.hip),st=u.legs[i],loc=this.toLocal(u,st.cx,st.cz),lift=st.lift+(this.hCache?(this.groundH(st.cx,st.cz)-(u.gh||0))/u.s:0);
+        const hip=B(L.hip),st=u.legs[i],loc=this.toLocal(u,st.cx,st.cz),lift=st.lift+(this.hCache?(this.footGround(st.cx,st.cz,L.t*2.4*u.s)-(u.gh||0))/u.s:0);
         const foot=[loc[0],lift,loc[1]];
         const ankle=[loc[0]+L.ankleOff[0],lift+L.ankleH,loc[1]+L.ankleOff[1]];
         const knee=gaIK(hip,ankle,L.L1,L.L2,L.pole);
@@ -622,6 +622,9 @@ class GroundAssaultController{
     return h*m
   }
   vertH(i,j){const k=i*65536+j;let h=this.hCache.get(k);if(h===undefined){h=this.rawDune(i*GA_CELL,j*GA_CELL);this.hCache.set(k,h)}return h}
+  // Where a foot stands: the highest ground under its pad (the middle and six points round the rim).
+  // Set by the middle alone, a pad on a dune slope sank into the rising side and the ground hid it.
+  footGround(x,z,r){let h=this.groundH(x,z);for(let k=0;k<6;k++){const a=k*1.0472;h=Math.max(h,this.groundH(x+Math.cos(a)*r,z+Math.sin(a)*r))}return h}
   groundH(x,z){
     const fx=x/GA_CELL,fz=z/GA_CELL,i=Math.floor(fx),j=Math.floor(fz),tx=fx-i,tz=fz-j;
     const a=this.vertH(i,j),b=this.vertH(i+1,j),c=this.vertH(i,j+1),d=this.vertH(i+1,j+1);
@@ -1356,7 +1359,11 @@ class GroundAssaultController{
       const q=camPoint([u.x,this.ug(u)+u.K.top*u.s*.5,u.z]),R=Math.max(u.K.radius,u.K.top*.6)*u.s*1.3;if(q[2]<=.18-R)continue;
       // Off to either side of the view: skip the whole draw.
       if(Math.abs(q[0])>Math.max(0,q[2])*1.1+R)continue;
-      scene.push({z:Math.max(.19,q[2]),draw:()=>this.drawUnit(u)})
+      // A walker is drawn after the ground under its nearest foot: sorted by its body, a foot
+      // nearer the camera than the body stood on cells drawn after it, which painted over the pad.
+      // A crest really in front of it is nearer still, so it hides the walker as before.
+      let z=q[2];if(u.legs){const r=Math.max(...u.K.legs.map(L=>L.t))*2.4*u.s;for(const st of u.legs){const f=camPoint([st.cx,GA_GROUND_Y+this.groundH(st.cx,st.cz),st.cz-travel]);if(f[2]>0)z=Math.min(z,f[2]-r)}}
+      scene.push({z:Math.max(.19,z),draw:()=>this.drawUnit(u)})
     }
   }
   drawDome(d,back){
