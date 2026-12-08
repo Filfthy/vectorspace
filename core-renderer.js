@@ -809,8 +809,6 @@ class SceneRenderer {
    ctx.strokeStyle=C.y;ctx.strokeText(`BUNKER ${Math.round(surfaceBunkerDistance())}`,W-12,10);
    const desired=Math.atan2(entryBunkerX-shipX,entryBunkerWorldZ-travel),err=wrapAngle(desired-viewYaw);
    if(Math.abs(err)>.22){ctx.textAlign='center';ctx.strokeText(err<0?'<< BUNKER':'BUNKER >>',W*.5,29);ctx.textAlign='right'}
- }else{
-   ctx.strokeStyle=C.g;ctx.strokeText(`BOLTS ${bolts.filter(b=>!b.dead).length}`,W-12,10);
  }
  // One large slanted outline marker now represents one whole shield point.
  // During regeneration the next missing shield remains grey. On every outline edge,
