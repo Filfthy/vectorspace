@@ -484,7 +484,7 @@ const DOM_DISPLAY_SELECTOR=[
 const DOM_TEXT_SELECTOR=[
   // Explicit text roles are retained for semantic clarity, but now resolve to
   // Vector Sans rather than the compact Line Text face.
-  '#campaignBody', '#aboutModal', '#cheats', '#message'
+  '#campaignBody', '#aboutModal', '#moreModal', '#cheats', '#message'
 ].join(',');
 
 const NORMALIZE=new Map([
@@ -798,7 +798,7 @@ function validateLineText(){
 function shouldSkip(node){
   const p=node.parentElement;if(!p)return true;
   if(p.closest('svg,.vector-word,script,style,textarea,input,select,option,[data-vector-ignore]'))return true;
-  return !p.closest('#fullscreenGate,#campaignShell,#cheats,#message,#aboutModal');
+  return !p.closest('#fullscreenGate,#campaignShell,#cheats,#message,#aboutModal,#moreModal');
 }
 function vectorizeTextNode(node){
   if(!node||node.nodeType!==Node.TEXT_NODE||shouldSkip(node))return;

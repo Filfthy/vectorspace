@@ -396,7 +396,7 @@ button:disabled{
 
 /* Browser-font outlines are only a fallback for the instant before the vector
    renderer replaces the text nodes. */
-#fullscreenGate *,#campaignShell *,#cheats *,#message,#abandonBox *,#aboutModal *,#optionsModal *{
+#fullscreenGate *,#campaignShell *,#cheats *,#message,#abandonBox *,#aboutModal *,#optionsModal *,#moreModal *{
   -webkit-text-fill-color:initial;
   -webkit-text-stroke:0 transparent;
   paint-order:normal;
@@ -1118,3 +1118,35 @@ body:not(.playing) canvas,body.paused canvas,body.cheating canvas{cursor:var(--c
 .difficultyRow{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 4px}
 .difficultyRow button{height:32px;padding:2px 12px;background:#000}
 .difficultyRow button.active{color:var(--c)!important;border-color:var(--c)!important;box-shadow:inset 0 0 0 2px #000,inset 0 0 0 3px var(--c)!important}
+
+/* v3083 More games, Rate it and Share (more-games.js): a second row on the title screen and a
+   More games panel built like About. Line work only. */
+#gateMore{display:flex;align-items:center;justify-content:center;gap:13px;margin-top:12px;flex-wrap:wrap}
+#gateMoreNote{margin:10px 0 0;color:var(--y);font-size:var(--type-compact);line-height:var(--line-compact);letter-spacing:var(--track-label)}
+#gatePanel .moreShareStatus{min-height:16px;margin-top:6px;color:var(--c);font-size:var(--type-compact)}
+#moreModal{position:absolute;inset:0;z-index:130;display:none;align-items:center;justify-content:center;background:#000;padding:22px}
+#moreModal.open{display:flex}
+#morePanel{
+  width:min(940px,calc(100% - 20px));height:min(680px,calc(100% - 20px));max-height:calc(100% - 20px);overflow:hidden;
+  border:1px solid var(--c);background:#000;padding:14px;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:12px
+}
+#moreScrollBody{overflow:auto;padding:6px 10px 6px 6px}
+#morePanel h2{margin:0 0 8px;color:var(--c);font-size:var(--type-panel-title);font-weight:400}
+#morePanel .moreIntro{margin:0 0 16px;color:var(--g)}
+.moreGames{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.moreGame{display:flex;flex-direction:column;gap:6px;border:1px solid var(--gd);padding:10px}
+.morePicture{display:block;border:1px solid var(--g);line-height:0}
+.morePicture img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
+.morePicture:hover,.morePicture:focus{border-color:var(--c)}
+.moreGame h3{margin:4px 0 0;color:var(--y);font-size:var(--type-section-title);font-weight:400}
+.moreDevices{color:var(--c);font-size:var(--type-compact)}
+.moreGame p{margin:2px 0 6px;color:var(--g);flex:1}
+.morePlay{align-self:flex-start;color:var(--c);border:1px solid var(--c);padding:5px 10px;text-decoration:none}
+.morePlay:hover,.morePlay:focus{color:var(--w);border-color:var(--w)}
+#moreFooter{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--g);padding-top:10px;flex-wrap:wrap}
+.moreFooterRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#moreModal .gateToggle{min-width:0;height:28px;padding:0 5px;border:0!important;background:#000!important;color:var(--g);font-size:12px}
+#moreModal .gateToggle:hover,#moreModal .gateToggle:focus{color:var(--c)!important}
+#moreModal .moreShareStatus{color:var(--c);font-size:var(--type-compact)}
+#moreClose{margin-top:0!important;width:auto!important;min-width:120px;border:1px solid var(--c)!important;color:var(--c)!important;background:#000!important}
+.moreShareLink{width:100%;background:#000;color:var(--c);border:1px solid var(--c)}

@@ -13,7 +13,7 @@ const AgentXUiScale={
   user:1,
   // Full-screen cabinet panels (sized to 1/z of the viewport) and the centred title
   // panel (zoomed in place). The in-flight HUD is drawn on the canvas and is separate.
-  fullScreen:['campaignShell','optionsModal','aboutModal'],
+  fullScreen:['campaignShell','optionsModal','aboutModal','moreModal'],
   centred:['gatePanel'],
   load(){
     try{const v=parseFloat(localStorage.getItem(this.key));if(this.steps.includes(v))this.user=v}catch(_){}
