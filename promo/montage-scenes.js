@@ -117,6 +117,13 @@ function stagePylons(dist=60){
   travel=g.worldZ-dist;shipX=g.x+(g.x>0?-5:5);inputX=inputY=0;viewRoll=0   // lined up beside its tower, not on it
 }
 
+// The game draws its stars as sub-pixel points, which a 1080p video (and YouTube's and Facebook's
+// encodes after it) all but loses. In the videos they are drawn two pixels wide and brighter.
+{const draw=renderer.drawStars;
+ renderer.drawStars=function(){const stroke=ctx.stroke;
+   ctx.stroke=function(){const lw=ctx.lineWidth,a=ctx.globalAlpha;ctx.lineWidth=Math.max(lw,2);ctx.globalAlpha=Math.min(1,a*1.7+.15);stroke.apply(ctx,arguments);ctx.lineWidth=lw;ctx.globalAlpha=a};
+   try{return draw.apply(this,arguments)}finally{ctx.stroke=stroke}}}
+
 // ---------- Pilots ----------
 // One pilot for every shot, playing the way a player does (rules from the self-test job
 // pilot): shoot down incoming projectiles first, then fight the hostiles in front. Rocks
@@ -260,7 +267,8 @@ function corridorRun(dt){
   let next=null,nz=1e9;for(const o of forest.obstacles||[]){if(o.passed)continue;const dz=o.worldZ-travel;if(dz>.1&&dz<48&&dz<nz){nz=dz;next=o}}
   if(next){const of=next.obstacle||{};
     if(of.kind==='fallen'){if(nz<22)ty=-.75}
-    else{const r=(of.radius||.85)+1.6;if(next._montageSide||Math.abs(want-next.x)<r){const pc=p?p.x:shipX;next._montageSide=next._montageSide||(pc>=next.x?1:-1);want=next.x+next._montageSide*r}}}   // the side is chosen once and kept
+    else if(of.kind==='arch'){if(nz<30)ty=.4}   // a canyon arch: down under it, held to the middle of the lane
+    else if(of.kind!=='arch'){const r=(of.radius||.85)+1.6;if(next._montageSide||Math.abs(want-next.x)<r){const pc=p?p.x:shipX;next._montageSide=next._montageSide||(pc>=next.x?1:-1);want=next.x+next._montageSide*r}}}   // the side is chosen once and kept
   // Spit coming in and no tree close ahead: take it down, as a player would.
   const bt=boltTarget();
   if(bt&&(!next||nz>18)){aimAt(bt.p,bt.r,dt);return}
@@ -334,7 +342,8 @@ const SHOTS=[
   {t:43.86,setup(){launch('recon_sweep','security',{setting:'canyon',stage:'surface_destination_approach',risk:7,weapon:'jackalsCrown'});forcePatrol()},pilot:player,stage:()=>stagePatrol(60),warm:3},
   {t:46.46,setup(){launch('deep_core','security',{stage:'deep_core_surface',world:C.o,jump:'trench'})},pilot:player,warm:5},
   {t:48.96,setup(){launch('cargo_spill','trade',{stage:'route_diversion'})},pilot:player,stage:()=>stageFighters(),warm:12},
-  {t:50.71,setup(){launch('station_defence','security',{stage:'station_defence_recovery',edit:m=>{m.modules[0].relayVariant='fuel'}})},pilot:player,stage:()=>stageStation(),warm:6},
+  // A case lowered onto a station's delivery pad on the tractor beam.
+  {t:50.71,setup(){launch('station_delivery','trade',{stage:'station_pad_approach',risk:7})},pilot:player,warm:16.1},
   // The xeno queen in her chamber, spitting from every wall (her real hull, and a gun that
   // cannot finish her in the shot).
   {t:53.31,setup(){launch('nest_clearance','helix',{stage:'xeno_nest',weapon:'laser5'});xenoNest.beginCore();xenoNest.beginRegulatorChamber()},pilot:player,warm:2.5},
@@ -344,7 +353,7 @@ const SHOTS=[
   // The drone is lost at the end of the tutti: the game's destruction static runs into the hush.
   {t:65.60,...fightJob('ghost',{weapon:'jackalsCrown'}),warm:8,pilot:dt=>{
     if(mode==='dead')return;player(dt);
-    if(D.clock>=66.60){D.allowDeath=true;shield=0;game.damage('HULL BREACH');try{if(deathDebriefTimer){clearTimeout(deathDebriefTimer);deathDebriefTimer=0}}catch(_){}}}},
+    if(D.clock>=(PROMO_SONG.deathAt||66.60)){D.allowDeath=true;shield=0;game.damage('HULL BREACH');try{if(deathDebriefTimer){clearTimeout(deathDebriefTimer);deathDebriefTimer=0}}catch(_){}}}},
   // The hush: fewer, longer, tenser shots
   {t:67.93,setup(){launch('secure_terminal_intrusion','security',{stage:'station_minefield_approach'})},pilot:player,warm:4},
   {t:74.95,setup(){launch('nest_clearance','helix',{stage:'xeno_nest'})},pilot:player,warm:22},
@@ -353,7 +362,8 @@ const SHOTS=[
   {t:87.25,setup(){launch('remote_delivery','trade',{setting:'forest',stage:'forest_corridor'})},pilot:player,warm:5},
   // Low over the plains of a canyon world, the bluffs and the canyon mouth ahead.
   {t:90.97,setup(){launch('remote_data','trade',{setting:'canyon',stage:'surface_destination_approach'})},pilot:player,warm:8.38},   // same stretch of flight as before, cut in later
-  {t:95.59,setup(){launch('wreck_recovery','trade',{stage:'asteroid_wreck_recovery'})},pilot:player,warm:4},
+  // The wreck's records: in on the depot's autopilot and uploaded at its terminal.
+  {t:95.59,setup(){launch('wreck_recovery','trade',{stage:'free_traders_depot_terminal'})},pilot:player,warm:9.6},
   // Out of the nest to the observation point with the swarm turned hostile, into the finale.
   {t:102.68,setup(){launch('nest_clearance','helix',{stage:'xeno_nest'});xenoNest.beginObservationRun()},pilot:player,warm:1.5},
   // The finale: the xeno hive torn apart by its own swarm, watched from the observation point.
@@ -362,8 +372,21 @@ const SHOTS=[
   {t:106.88,setup(){launch('nest_clearance','helix',{stage:'xeno_nest'});xenoNest.beginObservationRun();
     for(let i=0;i<60*30&&xenoNest.state==='observationRun';i++){player(1/30);update(1/30)}},pilot:()=>{},warm:2.4}
 ];
-SHOTS.forEach((s,i)=>{
-  const shot={name:`shot${i+1}`,t0:s.t,seed:9000+i,
+// A black card over the whole canvas, in screen pixels whatever transform is set.
+function card(){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.fillStyle='#000';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.restore()}
+// The release video (?promo=release) borrows the pilots and staging above and builds its own
+// scenes (release-scenes.js), so the montage's own shots and close are left out there.
+D.M={fresh(){sp=null;lockKind=null;curHost=null},launch,warm,resetGame,card,player,steer,trigger,aimAt,ground,navigate,corridorRun,fightJob,KIT,
+  stageFighters,stageRocks,stageGround,stagePatrol,forcePatrol,stageStation,stageFactory,stagePylons,SHOTS};
+if(!PROMO_SONG.release){
+// Another song can put the same shots in its own order on its own cut times (PROMO_SONG.cuts:
+// [song time, index into SHOTS, optional overrides]).
+// The montage was filmed off the canvas alone; rendered from the whole page (render-release.mjs) the
+// kit slots (a page element) would show over it, the title included, so they are hidden here.
+{const st=document.createElement('style');st.textContent='#gearHud{display:none!important}';document.head.appendChild(st)}
+const LIST=PROMO_SONG.cuts?PROMO_SONG.cuts.map(([t,i,o])=>({...SHOTS[i],...o,t,seedIndex:i})):SHOTS;
+LIST.forEach((s,i)=>{
+  const shot={name:`shot${i+1}`,t0:s.t,seed:9000+(s.seedIndex??i),   // a shot keeps its seed in any order
     stage(){sp=null;lockKind=null;curHost=null;try{s.stage?.()}catch(e){D.log.push(`${shot.name} staging failed: ${e.message}`)}},
     setup(){D.logSfx=false;try{s.setup();warm(shot,s.warm||3)}catch(e){D.log.push(`${shot.name} setup failed: ${e.message}`)}D.logSfx=true},
     pilot(dt){s.pilot?.(dt)},
@@ -379,18 +402,23 @@ SHOTS.forEach((s,i)=>{
     }};
   D.scenes.push(shot)
 });
-// A black card over the whole canvas, in screen pixels whatever transform is set.
-function card(){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.fillStyle='#000';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.restore()}
-// The close: empty space, the stars drifting slowly, and "Coming soon", held past the last note.
+// The close: empty space, the stars drifting slowly, "Out now" and where to play, held past the last note.
 D.scenes.push({name:'close',t0:PROMO_SONG.end,seed:9999,
   setup(){resetGame();mode='play';phase='space';viewYaw=viewPitch=viewRoll=0;inputX=inputY=0},
   pilot(dt){viewYaw+=(dt||1/30)*.012;inputX=inputY=0},
   after(dt,t){
     bloomCanvas.style.display='none';
     const u=t-PROMO_SONG.end,V=PROMO_SONG.videoEnd;
-    card();renderer.drawStars();
-    D.vtext('Coming soon',W*.5,viewH*.47,Math.round(W/13),C.g,clamp((u-.5)/.9,0,1));
+    card();const gm=mode;mode='play';renderer.drawStars();mode=gm;   // plain drifting stars, whatever the game below is doing
+    const f=(a,d=.7)=>clamp((u-a)/d,0,1),bold=(s,x,y,size,col,a)=>{for(const[dx,dy]of[[0,0],[1,0],[0,1],[1,1]])D.vtext(s,x+dx,y+dy,size,col,a)};
+    bold('Vector Space',W*.5,viewH*.33,Math.round(W/11),C.g,f(.05,.5));
+    bold('Agent X',W*.5,viewH*.33+W/14,Math.round(W/34),C.w,f(.3)*.9);
+    bold('Out now',W*.5,viewH*.58,Math.round(W/22),C.y,f(1.2));
+    bold('Play free in your browser',W*.5,viewH*.69,Math.round(W/40),C.w,f(2.0));
+    bold('bug-victim.itch.io',W*.5,viewH*.76,Math.round(W/40),C.c,f(2.2));
+    D.vtext('© 2026 BugVictim',W*.5,viewH*.92,Math.round(W/70),C.w,f(2.6)*.7);
     const out=clamp((t-(V-1.3))/1.2,0,1);if(out>0){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=out;ctx.fillStyle='#000';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.restore()}
   }});
+}
 D.montageShots=SHOTS;
 })();

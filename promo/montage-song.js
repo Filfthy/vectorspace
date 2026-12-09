@@ -6,7 +6,7 @@
 // the first drum stroke (first, 1.62 s) cuts straight into the action. A one-second lead-in before
 // the track (start -1) opens on the game's destruction static with its crackle and blip, clearing to
 // the title. Frame files are numbered from the lead-in (frameOffset 30). After the last note (end)
-// the video holds on empty space with "Coming soon" until videoEnd. The shot list and its cut times
+// the video holds on empty space with "Out now" and where to play until videoEnd. The shot list and its cut times
 // are in montage-scenes.js.
 (()=>{
   window.PROMO_SONG={title:'Dies irae',montage:true,start:-1,frameOffset:30,first:1.62,voice:{src:'promo/vectorspace-title.mp3',at:.4},mp3:'promo/montage-diesirae.ogg',button:'PLAY THE VECTOR SPACE TRAILER',

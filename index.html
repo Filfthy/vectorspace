@@ -170,7 +170,7 @@
         <div class="saveFileRow"><button id="campaignExport" type="button">Save to file</button><button id="campaignImport" type="button">Load from file</button><input id="campaignImportFile" type="file" accept=".json,application/json" hidden></div>
         <p class="optionNote">Reset removes Agent X campaign progress, money, XP, reputation, equipment and purchased skills.</p>
         <button id="campaignReset" class="dangerOption" type="button">Reset campaign</button>
-        <p class="optionNote buildInfo">Build v3087</p>
+        <p class="optionNote buildInfo">Build v3088</p>
 
         <h3>Sound mixer</h3>
         <p class="optionNote">The overall mix. Single effects and music tracks can be set below.</p>
@@ -630,6 +630,6 @@
 <script>if(/[?&]selftest(&|=|$)/.test(location.search))document.write('<script src="selftest.js"><\/script>')</script>
 <!-- The Christmas promo video director: loads only with ?promo, otherwise nothing. -->
 <!-- ?promo=teaser is the animal-worlds teaser instead. -->
-<script>if(/[?&]promo(&|=|$)/.test(location.search))for(const f of(/[?&]promo=montage/.test(location.search)?["montage-song.js","promo-models.js","promo.js","promo-director.js","montage-scenes.js","promo-play.js"]:/[?&]promo=teaser/.test(location.search)?["teaser-song.js","promo-models.js","promo.js","promo-director.js","teaser-models.js","teaser-scenes.js","promo-play.js"]:["song-timing.js","promo-models.js","promo.js","promo-director.js","promo-scenes.js","promo-play.js"]))document.write('<script src="promo/'+f+'"><\/script>')</script>
+<script>if(/[?&]promo(&|=|$)/.test(location.search))for(const f of(/[?&]promo=day/.test(location.search)?["day-song.js","promo-models.js","promo.js","promo-director.js","montage-scenes.js","release-scenes.js","day-scenes.js","promo-play.js"]:/[?&]promo=release/.test(location.search)?["release-song.js","promo-models.js","promo.js","promo-director.js","montage-scenes.js","release-scenes.js","promo-play.js"]:/[?&]promo=moonstory/.test(location.search)?["moonstory-song.js","promo-models.js","promo.js","promo-director.js","montage-scenes.js","release-scenes.js","promo-play.js"]:/[?&]promo=moonlight/.test(location.search)?["moonlight-song.js","promo-models.js","promo.js","promo-director.js","montage-scenes.js","promo-play.js"]:/[?&]promo=montage/.test(location.search)?["montage-song.js","promo-models.js","promo.js","promo-director.js","montage-scenes.js","promo-play.js"]:/[?&]promo=teaser/.test(location.search)?["teaser-song.js","promo-models.js","promo.js","promo-director.js","teaser-models.js","teaser-scenes.js","promo-play.js"]:["song-timing.js","promo-models.js","promo.js","promo-director.js","promo-scenes.js","promo-play.js"]))document.write('<script src="promo/'+f+'"><\/script>')</script>
 </body>
 </html>

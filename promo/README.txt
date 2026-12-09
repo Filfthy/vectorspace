@@ -119,11 +119,12 @@ ahead, walkers about 32 away, rocks close, stations off to one side).
              pylons, the swamp corridor, Taco Beacon pirates, a crystal
              world, a convoy escort, Drifters Rest and Tanktown under
              attack, customs rings, the factory assault, an armour patrol
-             on canyon world plains, a cargo spill
+             on canyon world plains, a cargo spill, a case lowered onto a
+             station pad on the tractor beam
   1:08-1:57  the hush: longer shots: the Crossroads minefield, the xeno
              nest, the lattice survey, the forest corridor run, low over
-             canyon world plains to the canyon mouth, a wreck in the
-             asteroids, the run from the nest, the hive torn apart, fade out
+             canyon world plains to the canyon mouth, the wreck's records
+             uploaded at the depot terminal, the run from the nest, the hive torn apart, fade out
 
 Open it with ?promo=montage:
   ?promo=montage&play          live with the music (&from=67.93 starts at the hush)
@@ -133,7 +134,14 @@ Open it with ?promo=montage:
   It opens with a one-second lead-in before the song: the game's destruction static
   with its crackle and blip, clearing to "Vector Space" as Sonia says it
   (promo/vectorspace-title.mp3), then the first drum stroke cuts into the action. It
-  closes on empty space with "Coming soon", held five seconds past the last note.
+  closes on empty space with "Out now" and bug-victim.itch.io (Sonia: "Out now"), held five
+  seconds past the last note. Stars are drawn two pixels wide in the video (see the release video).
+  Rendered now like the release video (Chrome headless, the game on 8798):
+    PROMO=montage node promo/render-release.mjs -1 55.05 1 montage2
+    PROMO=montage CDP_PORT=9334 node promo/render-release.mjs 55.05 121.8 1 montage2
+    python promo/mix-montage-audio.py montage2
+    bash promo/make-video.sh promo/out/montage2 promo/out/montage-audio.wav promo/out/vector-space-montage-v2.mp4
+    then the 1440p upload copy as for the release video.
   python promo/mix-montage-audio.py     builds promo/out/montage-audio.wav (music, Sonia,
                                         the crackles) and montage-audio-sfx.wav (plus
                                         every game sound, logged during the render)
@@ -150,3 +158,84 @@ the montage is shared under CC BY-SA 4.0 like its music. Credit for the descript
   Music: Verdi, Messa da Requiem, Dies irae. Recording: Orchestra and Choir of the
   Teatro Reale dell'Opera di Roma, ICBSA via Wikimedia Commons, CC BY-SA 4.0, restored
   and edited. This video is licensed CC BY-SA 4.0.
+
+MOONLIGHT STORY (1:53, Moonlight Sonata, third movement)
+The release video's story on the Moonlight edit (promo/montage-moonlight.ogg), with longer shots
+and the game's own screens now and then: the contract board, the launch and descent, the patrol
+fought on the plains, the city, the case lifted on the tractor beam, xenos at the station, the
+case lowered on the tractor beam at the pad, the debrief with the pay, then the factory, the
+customs rings, the records uploaded at the depot, the forest run, the nest, the drone lost, the
+run from the nest and the hive torn apart on the last chords, and the end card. Sound: the music,
+Sonia and the data-transfer bleeps only (synthesised as the game does, from logged starts and
+stops). Times: promo/moonstory-song.js; scenes: release-scenes.js (MOON).
+  ?promo=moonstory&play        live with the music
+  PROMO=moonstory node promo/render-release.mjs 0 31.25 1 moonstory   (and 31.25-59.56,
+     59.56-85.25, 85.25-113.17, two at a time on CDP_PORT 9333 and 9334; long ranges can
+     crash the headless page)
+  python promo/mix-moonstory-audio.py     promo/out/moonstory-audio.wav
+  bash promo/make-video.sh promo/out/moonstory promo/out/moonstory-audio.wav promo/out/vector-space-moonlight-story.mp4
+
+MOONLIGHT MONTAGE (1:53, Moonlight Sonata, third movement)
+The montage's shots re-cut to the Oh Hell jukebox's orchestral Beethoven (the timpani take,
+D:\CodeGen\Oh Hell\music\moonlight-timpani.mp3), edited to promo/montage-moonlight.ogg: the whole
+exposition (bars 1 to 65), then straight into the coda at bar 196 for the last two chords. The cuts
+are on the score's accents, taken from the MIDI (midi/moonlight-unchained-timpani.mid). Shots, the
+title lead-in, the drone lost (before the exposition's last chord) and the "Out now" card are the
+montage's. Times and the shot order: promo/moonlight-song.js.
+  ?promo=moonlight&play        live with the music
+  PROMO=moonlight node promo/render-release.mjs -1 55.62 1 moonlight
+  PROMO=moonlight CDP_PORT=9334 node promo/render-release.mjs 55.62 113.17 1 moonlight
+  python promo/mix-montage-audio.py moonlight moonlight   promo/out/moonlight-audio.wav and moonlight-audio-sfx.wav
+  bash promo/make-video.sh promo/out/moonlight promo/out/moonlight-audio-sfx.wav promo/out/vector-space-moonlight.mp4
+  bash promo/make-video.sh promo/out/moonlight promo/out/moonlight-audio.wav promo/out/vector-space-moonlight-music-only.mp4
+
+RELEASE VIDEO (1:42, Holst's Mars)
+One real contract followed from the board to the pay, then the rest of the game in a burst,
+a shot on each of Mars's closing hammer chords, and the end card ("Out now", bug-victim.itch.io).
+Music: Holst, Mars, the Bringer of War, the United States Air Force Band recording the game
+plays (U.S. federal government public domain), cut to promo/release-mars.ogg (4.02 s to 80.23 s,
+then the closing hammer chords from 451.66 s). Sonia: the game's own lines during the job, and
+two promo lines in promo/release-voice (edge-tts, en-GB-SoniaNeural).
+Files: release-song.js (times), release-scenes.js (the shots; borrows the montage's pilots),
+render-release.mjs and cdp.mjs (Chrome headless, so the hub page is in the frames too).
+  0:00 title, the hub: the contract picked, Accept, the drone bay, LAUNCH MISSION, the launch
+  0:17 the same job: the armour patrol on the plains fought (one walker down), the city, the
+       case lifted on the tractor beam at the pickup, xenos at Relay 10, the case lowered on
+       the tractor beam at the pad and the climb out
+  0:43 the real debrief, paid
+  0:46 the burst, cut on the bars, four title lines (one shot is a data upload at the depot)
+  1:16 the hammer chords, the drone lost on the last
+  1:33 the end card
+Render (the "vectorspace" server on 8798 running; two halves can run at once on two ports):
+  node promo/render-release.mjs 0 46.41 1 release
+  CDP_PORT=9334 node promo/render-release.mjs 46.41 102.1 1 release
+  (start the second a few seconds after the first: two pages loading at once can drop scripts;
+  the render script reloads a page whose scripts did not all arrive)
+  python promo/mix-release-audio.py     promo/out/release-audio.wav (with game sounds) and
+                                        release-audio-music.wav (music and Sonia only)
+  bash promo/make-video.sh promo/out/release promo/out/release-audio.wav promo/out/vector-space-release.mp4
+  bash promo/make-video.sh promo/out/release promo/out/release-audio-music.wav promo/out/vector-space-release-music-only.mp4
+  For YouTube and Facebook, upload a 1440p copy (they give 1440p uploads a far higher bitrate,
+  which keeps the stars):
+  ffmpeg -i promo/out/vector-space-release.mp4 -vf scale=2560:1440:flags=neighbor -c:v libx264 -preset slow -crf 16 -pix_fmt yuv420p -c:a copy -movflags +faststart promo/out/vector-space-release-1440p-upload.mp4
+Stars: the game draws them as sub-pixel points, which a 1080p video loses, so release-scenes.js
+draws them two pixels wide and brighter in the video only.
+A part re-rendered on its own writes its own sfx-/voice- logs: remove that range from the
+older logs before mixing, or its sounds are heard twice.
+
+A DAY AT THE OFFICE (1:32, Grieg's Morning Mood)
+Sonia calmly reads six real contracts off the board, the pointer clicks each and presses
+Accept, and each cuts to the job as it really goes, the rest of the letter read over the
+action: the taco run (then the pirates), the penthouse parcel, marked rocks, the customs
+picket, the drone factory (its drone screen, then the factory) and the moon base (the
+trench, then the reactor). End card as the release video.
+Music: Grieg, Morning Mood, the Musopen Symphony recording the game plays (public domain,
+via Wikimedia Commons), from the start, faded over the end card.
+Files: day-song.js, day-scenes.js (borrows the montage's pilots and the release video's kit,
+pointer and lettering), day-voice.py (renders Sonia's lines into promo/day-voice with edge-tts,
+en-GB-SoniaNeural, and writes their lengths into day-scenes.js, which times the scenes from
+them; the words are the contracts' own as the board shows them under the scene seeds).
+  python promo/day-voice.py
+  PROMO=day node promo/render-release.mjs 0 92.3 1 day     (also writes out/day/day.json)
+  python promo/mix-day-audio.py day     promo/out/day-audio.wav and day-audio-music.wav
+  bash promo/make-video.sh promo/out/day promo/out/day-audio.wav promo/out/vector-space-day-at-the-office.mp4
