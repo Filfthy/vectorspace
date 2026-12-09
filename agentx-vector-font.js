@@ -497,7 +497,7 @@ const _normMemo=new Map(),_metricMemo=new Map();
 function normalizeText(text){
   const key=String(text??'');const hit=_normMemo.get(key);if(hit!==undefined)return hit;
   let out='';
-  for(const ch of key)out+=NORMALIZE.get(ch)??ch;
+  for(const ch of key.normalize('NFC'))out+=NORMALIZE.get(ch)??ch;
   if(_normMemo.size>4000)_normMemo.clear();_normMemo.set(key,out);
   return out;
 }
@@ -549,8 +549,48 @@ function domRoleFor(element){
   return 'auto';
 }
 function glyphsForSize(size){return glyphsForRole(size,'auto')}
+// v3086: accented letters (é, è, á, ë, ñ, ç...) are the plain letter with a stroked accent added,
+// built once per face on first use. Capitals are drawn a little shorter so the accent fits above them.
+const ACCENT_MARKS={
+  '́':c=>[[M(c-.05,.31),L(c+.07,.16)]],
+  '̀':c=>[[M(c-.07,.16),L(c+.05,.31)]],
+  '̂':c=>[[M(c-.09,.31),L(c,.17),L(c+.09,.31)]],
+  '̌':c=>[[M(c-.09,.17),L(c,.31),L(c+.09,.17)]],
+  '̈':c=>[[M(c-.10,.21),L(c-.10,.27)],[M(c+.10,.21),L(c+.10,.27)]],
+  '̃':c=>[[M(c-.12,.28),L(c-.05,.21),L(c+.05,.28),L(c+.12,.21)]],
+  '̄':c=>[[M(c-.10,.24),L(c+.10,.24)]],
+  '̆':c=>[[M(c-.09,.18),L(c-.04,.27),L(c+.04,.27),L(c+.09,.18)]],
+  '̊':c=>[[M(c,.15),L(c+.06,.21),L(c,.27),L(c-.06,.21),L(c,.15)]],
+  '̧':c=>[[M(c,1.0),L(c,1.06),L(c+.06,1.10),L(c-.04,1.17)]]
+};
+const _accentCache=new WeakMap();
+function scaleGlyphY(paths,k,dy){
+  return paths.map(path=>path.map(cmd=>{
+    const c=cmd.slice(),y=i=>{c[i]=dy+c[i]*k};
+    if(c[0]==='M'||c[0]==='L')y(2);else if(c[0]==='Q'){y(2);y(4)}else if(c[0]==='C'){y(2);y(4);y(6)}
+    else if(c[0]==='A'){y(2);c[4]*=k}
+    return c;
+  }));
+}
+function composeAccented(ch,glyphs){
+  const parts=[...ch.normalize('NFD')];if(parts.length<2)return null;
+  const base=parts[0],marks=parts.slice(1).filter(m=>ACCENT_MARKS[m]);
+  const g=glyphs.get(base)||glyphs.get(base.toUpperCase());if(!g)return null;
+  if(!marks.length)return g;
+  const cap=base!==base.toLowerCase();
+  // i and j lose their dot under an accent
+  const isDot=p=>p.every(c=>typeof c[2]!=='number'||c[2]<.34);
+  let paths=/[ij]/.test(base)?g.paths.filter(p=>!isDot(p)):g.paths;
+  if(cap)paths=scaleGlyphY(paths,.82,.18);
+  const cx=g.w/2,extra=[];
+  for(const m of marks){let strokes=ACCENT_MARKS[m](cx);if(cap&&m!=='̧')strokes=scaleGlyphY(strokes,1,-.18);extra.push(...strokes)}
+  return {w:g.w,paths:[...paths,...extra]};
+}
 function lookup(ch,glyphs=activeGlyphs()){
   if(glyphs.has(ch))return glyphs.get(ch);
+  let cache=_accentCache.get(glyphs);if(!cache){cache=new Map();_accentCache.set(glyphs,cache)}
+  if(cache.has(ch))return cache.get(ch)||glyphs.get('?')||glyphs.get(' ');
+  if(ch.length===1&&ch.normalize('NFD').length>1){const made=composeAccented(ch,glyphs);cache.set(ch,made);if(made)return made}
   const up=ch.toUpperCase();
   return glyphs.get(up)||glyphs.get('?')||glyphs.get(' ');
 }

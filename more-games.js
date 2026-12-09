@@ -44,8 +44,6 @@ const AgentXMore={
     </section>`);
     // v3084: the version, small in the bottom right corner (Dave). The copyright sits under the title.
     document.getElementById('gatePanel')?.insertAdjacentHTML('beforeend','<div id="gateMaker">v1.1</div>');
-    const hint=document.getElementById('gateHint'),enter=document.getElementById('enterFullscreen');
-    if(hint&&enter){enter.insertAdjacentElement('afterend',hint);hint.classList.add('underEnter')}
     const gate=document.getElementById('gatePanel');
     this.bindRow(gate);
 

@@ -311,7 +311,7 @@ function fullscreenActive(){return !!document.fullscreenElement}
 function gateVisible(){return !fullscreenGate.classList.contains('hidden')}
 function showFullscreenGate(label='Click here for full screen'){
  const returning=/RETURN/i.test(label);
- enterFullscreenLabel.textContent=returning?'Return to full screen':'Enter full screen';
+ enterFullscreenLabel.textContent=returning?'Click anywhere to return to full screen':'Click anywhere for full screen';
  fullscreenGate.classList.remove('hidden');
  keys.clear();fireHeld=false;
 }
