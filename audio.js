@@ -201,12 +201,20 @@ class SoundFX {
       if(!AC)return null;
       this.ctx=new AC();
     }
-    if(this.ctx.state==='suspended')this.ctx.resume().catch(()=>{});
+    if(this.ctx.state==='suspended'&&!this.blocked())this.ctx.resume().catch(()=>{});
     return this.ctx
+  }
+  // v3094: while the full screen gate is up every sound is paused (the context is suspended), except
+  // the previews in Settings, which can be opened from the gate.
+  static blocked(){return !!this.gateHeld&&!(typeof options!=='undefined'&&options.isOpen?.())}
+  static gateHold(on){
+    this.gateHeld=!!on;const ctx=this.ctx;if(!ctx)return;
+    if(on){if(ctx.state==='running')ctx.suspend().catch(()=>{})}
+    else if(ctx.state==='suspended')ctx.resume().catch(()=>{})
   }
   static play(name,volume=1,trimName=name){
     const mixed=AudioMixer.effectVolume(trimName)*volume;
-    if(mixed<=0)return;
+    if(mixed<=0||this.blocked())return;
     const def=this.definitions[name],ctx=this.ensureContext();
     if(!def||!ctx)return;
     let buffer=this.buffers.get(name);
@@ -1307,6 +1315,28 @@ class AudioManager {
     this.hackChirp?.stop?.();
     this.spoken.clear();
   }
+  // v3094: leaving full screen pauses everything. The line being spoken stops and goes back to the
+  // front of the queue, so it plays again from the start when the player returns.
+  holdAll(on){
+    on=!!on;const was=!!this.gateHeld;
+    this.gateHeld=on;this.music?.hold(on);SoundFX.gateHold(on);
+    if(on===was)return;
+    if(on){
+      if(this.voiceDelayTimer){clearTimeout(this.voiceDelayTimer);this.voiceDelayTimer=null}
+      const clip=this.voicePlaying,key=this.voicePlayingKey;
+      if(clip){
+        clip.onended=null;clip.onerror=null;clip.onplaying=null;
+        try{clip.pause();clip.currentTime=0}catch(_){}
+        this.voicePlaying=null;
+        if(key)this.voiceQueue.unshift({key,delayBeforeMs:0});
+      }
+      this.setSpeechDucking(false);
+    }else{
+      const first=this.voiceQueue[0];
+      if(first&&typeof first==='object')first.delayBeforeMs=Math.max(first.delayBeforeMs||0,400);
+      this.pumpVoice();
+    }
+  }
   stopVoice(clearQueue=false){
     if(this.voiceDelayTimer){clearTimeout(this.voiceDelayTimer);this.voiceDelayTimer=null}
     if(this.voicePlaying){
@@ -1384,7 +1414,7 @@ class AudioManager {
     this.playVoice(key,{once:false,priority});
   }
   pumpVoice(){
-    if(AudioMixer.channelVolume('speech')<=0||this.voicePlaying||this.voiceDelayTimer||this.objectiveCueBusy||!this.voiceQueue.length)return;
+    if(this.gateHeld||AudioMixer.channelVolume('speech')<=0||this.voicePlaying||this.voiceDelayTimer||this.objectiveCueBusy||!this.voiceQueue.length)return;
     const queued=this.voiceQueue[0],peek=typeof queued==='string'?{key:queued,delayBeforeMs:0}:queued;
     if(peek?.delayBeforeMs>0){
       const wait=peek.delayBeforeMs;
@@ -1399,7 +1429,7 @@ class AudioManager {
     const raw=this.voiceQueue.shift(),item=typeof raw==='string'?{key:raw,delayBeforeMs:0}:raw,key=item?.key;
     const clip=this.voices[key];
     if(!clip){this.pumpVoice();return}
-    this.voicePlaying=clip;
+    this.voicePlaying=clip;this.voicePlayingKey=key;
     this.setSpeechDucking(true);
     try{clip.currentTime=0}catch(_){}
     // Start the subtitle from the media playback event/promise, not synchronously
