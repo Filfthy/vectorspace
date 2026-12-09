@@ -37,8 +37,9 @@ const MAX_HOSTILE_BOLTS=6;
 function spawnBolt(x,y,z,spread=.42,homing=0,hitBoost=0){
  const boltCap=(mode==='play'&&phase==='surface')?(groundAssault?.active?20:8):Math.round(combatTuning.boltCap);
  if(bolts.filter(b=>!b.dead).length>=boltCap)return false;
- const speed=6.25+level*.10+(homing>0?1.05:0),dx=shipX-x,dy=shipY-y,dz=-z,spawnDistance=Math.max(1,Math.hypot(dx,dy,dz));
- const timeToImpact=Math.max(.22,spawnDistance/speed),hitChance=clamp((.24+level*.018+hitBoost)*campaign.enemyHitIntentMultiplier(),.18,.48),hitIntent=Math.random()<hitChance;
+ const Dif=globalThis.AgentXDifficulty,aim=Dif?.groundAim()||0;   // v3082: the hardest levels push ground fire too
+ const speed=(6.25+level*.10+(homing>0?1.05:0))*(Dif?.groundSpeed()||1),dx=shipX-x,dy=shipY-y,dz=-z,spawnDistance=Math.max(1,Math.hypot(dx,dy,dz));
+ const timeToImpact=Math.max(.22,spawnDistance/speed),hitChance=clamp((.24+level*.018+hitBoost+aim)*campaign.enemyHitIntentMultiplier(),.18,.48+aim),hitIntent=Math.random()<hitChance;
  const bearing=Math.atan2(x-shipX,z),sideX=Math.cos(bearing),sideZ=-Math.sin(bearing);
  let side=0,vert=0;
  if(hitIntent){side=(Math.random()-.5)*(.75+spread*.55);vert=(Math.random()-.5)*(.75+spread*.55)}
@@ -49,7 +50,7 @@ function spawnBolt(x,y,z,spread=.42,homing=0,hitBoost=0){
    vx:(tx-x)/timeToImpact,vy:(ty-y)/timeToImpact,vz:(tz-z)/timeToImpact,
    homing:hitIntent?homing:homing*.42,
    rot:Math.random()*6.28,dead:false,visibleFor:0,visibleNow:false,
-   age:0,maxLife:timeToImpact+1.15
+   age:0,maxLife:timeToImpact+1.15,heavy:!!(Dif&&Dif.tier()>=4&&Dif.heavyHits(level))
  });
  return true
 }

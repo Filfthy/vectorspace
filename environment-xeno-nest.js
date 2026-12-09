@@ -1368,7 +1368,7 @@ const xenoNest={
       if(this.chamberTravel>=this.chamberHoldTravel-.01){
         if(!this.chamberCombatReady&&this.objective&&!this.objective.dead){this.chamberCombatReady=true;groundTargets.length=0;groundTargets.push(this.objective)}
         for(const o of this.chamberOrifices)o.rest=Math.max(0,(o.rest||0)-dt);
-        this.chamberFireT-=dt;if(this.chamberFireT<=0){const volley=Math.random()<.22?3:1;let n=0;for(let v=0;v<volley;v++)if(this.spawnChamberProjectile())n++;this.chamberFireT=n?(volley>1?.42:.09+Math.random()*.08):.06}
+        this.chamberFireT-=dt*groundFireRate();if(this.chamberFireT<=0){const volley=Math.random()<.22?3:1;let n=0;for(let v=0;v<volley;v++)if(this.spawnChamberProjectile())n++;this.chamberFireT=n?(volley>1?.42:.09+Math.random()*.08):.06}
       }
       updateBoltsOnly(dt);
       if(this.objective?.dead)this.triggerFrenzy()

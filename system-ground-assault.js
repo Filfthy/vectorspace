@@ -1137,11 +1137,11 @@ class GroundAssaultController{
     if(q[2]<4)return;
     const sp=projectCam(q);if(!sp||sp.x<-W*.08||sp.x>W*1.08||sp.y<-viewH*.08||sp.y>viewH*1.05)return;
     if(salvo){
-      u.shellCD=(u.shellCD??(1+Math.random()*2))-dt;
+      u.shellCD=(u.shellCD??(1+Math.random()*2))-dt*groundFireRate();
       if(u.shellCD<=0){if(!this.canSee(u,c)){u.shellCD=.4;return}u.shellCD=K.shellEvery[0]+Math.random()*(K.shellEvery[1]-K.shellEvery[0]);this.fanSalvo(u)}
       return
     }
-    u.fireCD-=dt;
+    u.fireCD-=dt*groundFireRate();
     if(u.fireCD<=0){
       if(!this.canSee(u,c)){u.fireCD=.4;return}
       u.volleyLeft=K.volley||1;u.volleyT=0;u.fireCD=K.fire[0]+Math.random()*(K.fire[1]-K.fire[0])

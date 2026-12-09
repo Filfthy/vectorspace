@@ -24,11 +24,11 @@ let spaceHostileFireGate=0;
 function effectiveHostileBoltCap(){
  const pressure=enemyAttackPressure(),configured=Math.max(1,Math.round(combatTuning.boltCap||1));
  const arcadeCap=spacePursuitId?(pressure<.67?1:(pressure<.95?2:3)):(pressure<.35?1:(pressure<.85?2:3));
- return Math.min(configured,arcadeCap)
+ return Math.min(configured,arcadeCap+(globalThis.AgentXDifficulty?.extraBolts()||0))   // v3082
 }
 function hostileFireGap(){
  const pressure=enemyAttackPressure();
- return spacePursuitId?lerp(1.65,.55,pressure):lerp(1.25,.45,pressure)
+ return (spacePursuitId?lerp(1.65,.55,pressure):lerp(1.25,.45,pressure))*(globalThis.AgentXDifficulty?.fireGapMult()||1)
 }
 
 // v154: attack geometry is shared by every hull, but individual passes vary in

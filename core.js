@@ -110,7 +110,7 @@ const COMBAT_TUNING_DEFAULTS=Object.freeze({
 });
 const combatTuning={...COMBAT_TUNING_DEFAULTS};
 const tuneScale=k=>{const n=Number(combatTuning[k]);return Number.isFinite(n)?Math.max(0,n/100):1};
-function tunedSpaceFighterTarget(){return clamp(Math.round(combatTuning.fighterCount||5),1,8)}
+function tunedSpaceFighterTarget(){return clamp(Math.round(combatTuning.fighterCount||5)+(globalThis.AgentXDifficulty?.extraFighters()||0),1,8)}   // v3082: the hardest levels add one or two
 function activeFighterCap(){return Math.max(1,Math.min(tunedSpaceFighterTarget(),freezeObjectives?8:Math.max(1,fighterGroupTotal||interceptorGoal||1)))}
 function fighterReservesRemaining(){return freezeObjectives?999:Math.max(0,(fighterGroupTotal||0)-(fighterGroupSpawned||0))}
 // v3065: set by the difficulty level and the contract's risk (difficulty.js). The tuning value

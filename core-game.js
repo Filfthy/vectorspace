@@ -627,15 +627,15 @@ class Game {
      const q=camPoint([g.x,g.y,g.z]),depth=q[2],sp=depth>.18?projectCam(q):null;
      const readable=!!(sp&&sp.x>-60&&sp.x<W+60&&sp.y>-50&&sp.y<viewH+50);
      if(g.type==='tower'&&!g.capDead&&readable&&depth<38&&depth>5){
-       g.fireCD=(g.fireCD??(1.05+Math.random()*.85))-dt;
+       g.fireCD=(g.fireCD??(1.05+Math.random()*.85))-dt*groundFireRate();
        if(g.fireCD<=0){spawnBolt(g.x,towerCapY(g),g.z,.75,2.15,.12);g.fireCD=1.18+Math.random()*.56}
      }
      if(g.type==='surfacegun'&&readable&&depth<34&&depth>5){
-       g.fireCD=(g.fireCD??(.85+Math.random()*.80))-dt;
+       g.fireCD=(g.fireCD??(.85+Math.random()*.80))-dt*groundFireRate();
        if(g.fireCD<=0){const m=bunkerRaid.muzzleWorld(g);spawnBolt(m[0],m[1],m[2],.95,1.85,.10);g.fireCD=.88+Math.random()*.48}
      }
      if(g.type==='bunker'&&readable&&depth<30&&depth>5){
-       g.fireCD=(g.fireCD??(1.10+Math.random()*.85))-dt;
+       g.fireCD=(g.fireCD??(1.10+Math.random()*.85))-dt*groundFireRate();
        if(g.fireCD<=0){spawnBolt(g.x,g.y+0.8*g.s,g.z,.90,1.45,.07);g.fireCD=1.18+Math.random()*.58}
      }
      const planar=Math.hypot(g.x-shipX,g.worldZ-travel);

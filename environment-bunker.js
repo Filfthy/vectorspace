@@ -447,7 +447,7 @@ const bunkerRaid={
       const h=Math.max(.001,Math.hypot(dv[0],dv[2])),targetYaw=Math.atan2(dv[0],dv[2]),targetPitch=clamp(-Math.atan2(dv[1],h),wallGunContent.pitchMin,wallGunContent.pitchMax);
       const yawErr=wrapAngle(targetYaw-(g.yaw||0)),pitchErr=targetPitch-(g.pitch||0);
       g.yaw=wrapAngle((g.yaw||0)+clamp(yawErr,-dt*wallGunContent.yawRate,dt*wallGunContent.yawRate));g.pitch=moveToward(g.pitch||0,targetPitch,dt*wallGunContent.pitchRate);
-      g.fireCD=(g.fireCD??(wallGunContent.defaultCooldownMin+Math.random()*wallGunContent.defaultCooldownSpan))-dt;
+      g.fireCD=(g.fireCD??(wallGunContent.defaultCooldownMin+Math.random()*wallGunContent.defaultCooldownSpan))-dt*groundFireRate();
       if(g.z>wallGunContent.fireDepthMin&&g.z<wallGunContent.fireDepthMax&&this.wallGunSupportVisible(g)&&Math.abs(yawErr)<wallGunContent.yawTolerance&&Math.abs(pitchErr)<wallGunContent.pitchTolerance&&g.fireCD<=0){
         if(active<maxBolts){
           const m=this.muzzleWorld(g),lead=this.leadTarget(g,m),before=bolts.length;
@@ -581,7 +581,7 @@ const bunkerRaid={
 
       const q=camPoint([g.x,g.y+.34*g.s,g.z]),depth=q[2],sp=depth>.18?projectCam(q):null;
       const readable=!!(sp&&sp.x>-emplacement.readablePaddingX&&sp.x<W+emplacement.readablePaddingX&&sp.y>-emplacement.readablePaddingY&&sp.y<viewH+emplacement.readablePaddingY);
-      g.fireCD=(g.fireCD??(emplacement.defaultCooldownMin+Math.random()*emplacement.defaultCooldownSpan))-dt;
+      g.fireCD=(g.fireCD??(emplacement.defaultCooldownMin+Math.random()*emplacement.defaultCooldownSpan))-dt*groundFireRate();
       if(readable&&depth>emplacement.fireDepthMin&&depth<emplacement.fireDepthMax&&Math.abs(yawErr)<emplacement.yawTolerance&&Math.abs(pitchErr)<emplacement.pitchTolerance&&g.fireCD<=0){
         if(activeLandGunBolts<maxLandGunBolts){
           const m=this.muzzleWorld(g),shotLead=this.leadTarget(g,m),before=bolts.length;

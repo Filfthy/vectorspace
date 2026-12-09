@@ -469,7 +469,7 @@ class CampaignController {
     let interval=8;
     interval*=Number(this.activeFrame().regenMult)||1;
     interval*=this.internalProduct('regenMult');
-    return {delay:this.hasSkill('quickRegen')?2:4,interval:Math.max(1.2,interval)}
+    return {delay:this.hasSkill('quickRegen')?2:4,interval:Math.max(1.2,interval)*(globalThis.AgentXDifficulty?.regenMult()||1)}   // v3082: slower on the hardest levels
   }
   enemyHitIntentMultiplier(){return Number(this.activeFrame().enemyHitMult)||1}
   weaponAimMultiplier(){return (Number(this.activeFrame().aimMult)||1)*this.internalProduct('aimMult')*(Number(this.weaponItem().aimMult)||1)*(this.hasSkill('deadeye')?1.15:1)}
