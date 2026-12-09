@@ -38,7 +38,9 @@ const AgentXUiScale={
       // panel is given 1/z of the viewport and still fills exactly one screen.
       el.style.zoom=String(z);el.style.inset='auto';el.style.left='0';el.style.top='0';el.style.width=`${100/z}vw`;el.style.height=`${100/z}vh`
     }
-    for(const id of this.centred){const el=document.getElementById(id);if(el)el.style.zoom=String(this.screenFactor())}
+    // v3084: the title panel grew (rate, share and more games), so its zoom also fits the window's height
+    for(const id of this.centred){const el=document.getElementById(id);if(!el)continue;el.style.zoom='1';
+      const fit=(innerHeight-24)/Math.max(1,el.offsetHeight);el.style.zoom=String(Math.max(.5,Math.min(this.screenFactor(),fit)))}
     // In-flight HUD: the canvas strip and world labels, the nav message line and the
     // equipment slots all follow the same screen factor and text setting.
     const k=this.hudScale();globalThis.AgentXHudScale=k;globalThis.AgentXHudTextScale=k;

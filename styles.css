@@ -504,7 +504,6 @@ button:disabled{
 .gateCorner.tr{right:0;top:0;border-right:1px solid currentColor;border-top:1px solid currentColor}
 .gateCorner.bl{left:0;bottom:0;border-left:1px solid currentColor;border-bottom:1px solid currentColor}
 .gateCorner.br{right:0;bottom:0;border-right:1px solid currentColor;border-bottom:1px solid currentColor}
-#gateSystem{color:var(--gd);font-size:10px;letter-spacing:var(--track-kicker);margin:0 0 25px}
 #gateTitle{
   margin:0;color:var(--g)!important;font-size:clamp(34px,4vw,48px);line-height:1;
   letter-spacing:.025em!important
@@ -551,7 +550,6 @@ button:disabled{
 
 @media(max-height:540px){
   #gatePanel{min-height:330px;padding-top:26px;padding-bottom:24px}
-  #gateSystem{margin-bottom:16px}
   #fullscreenGate #enterFullscreen{margin-top:43px}
   #gateAudio{margin-top:25px}
   #gateHint{margin-top:16px}
@@ -1121,9 +1119,56 @@ body:not(.playing) canvas,body.paused canvas,body.cheating canvas{cursor:var(--c
 
 /* v3083 More games, Rate it and Share (more-games.js): a second row on the title screen and a
    More games panel built like About. Line work only. */
-#gateMore{display:flex;align-items:center;justify-content:center;gap:13px;margin-top:12px;flex-wrap:wrap}
-#gateMoreNote{margin:10px 0 0;color:var(--y);font-size:var(--type-compact);line-height:var(--line-compact);letter-spacing:var(--track-label)}
-#gatePanel .moreShareStatus{min-height:16px;margin-top:6px;color:var(--c);font-size:var(--type-compact)}
+#gatePanel{width:min(920px,calc(100% - 48px))}
+#gateShowcase{margin-top:30px}
+#gateMoreNote{margin:0 0 14px;color:var(--y);font-size:15px;letter-spacing:.04em}
+.gateActions{display:flex;justify-content:center;gap:16px;flex-wrap:wrap}
+#fullscreenGate .gateAction{
+  display:flex;align-items:center;gap:10px;height:42px;min-width:0;margin:0;padding:0 18px;
+  border:1px solid var(--c)!important;background:#000!important;color:var(--c);font-size:15px;cursor:var(--cursor-action)
+}
+#fullscreenGate .gateAction.rateGame{border-color:var(--y)!important;color:var(--y)}
+#fullscreenGate .gateAction.rateGame .promptMark{color:var(--y)}
+#fullscreenGate .gateAction:hover,#fullscreenGate .gateAction:focus-visible{border-color:var(--w)!important;color:var(--w)!important;outline:1px solid var(--w);outline-offset:3px}
+#gatePanel .moreShareStatus{min-height:18px;margin-top:8px;color:var(--c);font-size:12px}
+.showcaseHead{display:flex;align-items:center;gap:14px;margin:10px auto 12px;max-width:640px}
+#fullscreenGate .showcaseHead .gateToggle{font-size:13px;color:var(--w);letter-spacing:.08em}
+.showcaseGames{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.showcaseGame{display:flex;flex-direction:column;align-items:center;gap:7px;text-decoration:none;color:var(--g)}
+.showcaseFrame{display:block;width:100%;border:1px solid var(--g);padding:3px;line-height:0}
+.showcaseFrame img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;filter:brightness(.82)}
+.showcaseGame:hover .showcaseFrame,.showcaseGame:focus-visible .showcaseFrame{border-color:var(--c);outline:1px solid var(--c);outline-offset:3px}
+.showcaseGame:hover img,.showcaseGame:focus-visible img{filter:none}
+.showcaseTitle{font-size:12px;color:var(--g);letter-spacing:.03em}
+.showcaseGame:hover .showcaseTitle{color:var(--c)}
+/* the hint belongs to the button it explains (more-games.js moves it up under it) */
+#fullscreenGate #gateHint.underEnter{margin:6px 0 0}
+#gateMaker{position:absolute;right:46px;bottom:8px;color:var(--gd);font-size:11px;letter-spacing:.06em}
+@media(max-height:820px){
+  #gatePanel{min-height:0;padding-top:24px;padding-bottom:22px}
+  #fullscreenGate #enterFullscreen{margin-top:30px}
+  #gateAudio{margin-top:16px}
+  #gateShowcase{margin-top:16px}
+  .showcaseGames{max-width:700px;margin:0 auto}
+}
+/* the itch embed (800 x 450): the captions go (each picture names its game),
+   so the rest can be drawn larger */
+@media(max-height:500px){
+  .showcaseTitle{display:none}
+  #gatePanel{padding-top:14px;padding-bottom:14px}
+  #fullscreenGate #enterFullscreen{margin-top:10px!important}
+  #gateAudio{margin-top:8px!important}
+  #gateShowcase{margin-top:8px!important}
+  .showcaseHead{margin:6px auto 8px}
+  #gatePanel .moreShareStatus{min-height:10px;margin-top:2px}
+}
+@media(max-height:660px){
+  #gateTitle{font-size:34px}
+  #fullscreenGate #enterFullscreen{margin-top:18px}
+  #gateMoreNote{margin-bottom:10px}
+  #fullscreenGate .gateAction{height:36px}
+  .showcaseGames{max-width:560px}
+}
 #moreModal{position:absolute;inset:0;z-index:130;display:none;align-items:center;justify-content:center;background:#000;padding:22px}
 #moreModal.open{display:flex}
 #morePanel{

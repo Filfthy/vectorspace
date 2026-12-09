@@ -14,8 +14,8 @@ const AgentXMore={
       description:'Bid your tricks, then win exactly that many. Play classic Oh Hell or add Suns, Moons, Dragons and Jokers, against up to four computer opponents.'},
     {key:'drakeharbour',title:'Drakeharbour Syndicates',devices:'Desktop',image:'drakeharbour',
       description:'Meld cards to found Charters, spend stamina in a busy guild town and complete quests for renown, against up to three computer rivals.'},
-    {key:'german-whist',title:'German Whist',devices:'Mobile & desktop',image:'german-whist-v2',
-      description:'Build your hand, then battle for tricks in this classic two-player card game. Choose from four computer skill levels.'},
+    {key:'nap-classic-card-game',title:'Nap!',devices:'Mobile & desktop',image:'nap',
+      description:'The classic trick-taking game. Bid two tricks, three, four or all five, then play alone against the table, with up to four computer opponents.'},
     {key:'artifact',title:'Artifact',devices:'Mobile & desktop',image:'artifact',
       description:'Tactical space rummy. Collect planet cards and steer a probe to discover alien artifacts, playing against up to three computer opponents.'}
   ],
@@ -24,14 +24,28 @@ const AgentXMore={
   init(){
     const audio=document.getElementById('gateAudio');if(!audio||this.modal)return;
     const link=(cls,text)=>`<button class="gateToggle ${cls}" type="button">${text}</button>`;
-    audio.insertAdjacentHTML('afterend',`<div id="gateMore">
-      ${link('moreGamesOpen','More games')}<span class="gateSep" aria-hidden="true">/</span>
-      ${link('rateGame','Rate it')}<span class="gateSep" aria-hidden="true">/</span>
-      ${link('shareGame','Share')}<span class="gateSep" aria-hidden="true">/</span>
-      ${link('copyGameLink','Copy link')}
-    </div>
-    <div id="gateMoreNote">If you enjoy it, please rate it and share it with your friends</div>
-    <div class="moreShareStatus" role="status" aria-live="polite"></div>`);
+    // v3084 (Dave: the row of small links was completely inadequate): a proper strip with the
+    // games' own art in outlined frames, and full size outlined buttons to rate and share.
+    const action=(cls,mark,text)=>`<button class="gateAction ${cls}" type="button"><span class="promptMark">${mark}</span><span>${text}</span></button>`;
+    audio.insertAdjacentHTML('afterend',`<section id="gateShowcase" aria-label="Rate, share and more games">
+      <div id="gateMoreNote">Enjoying Vector Space? Please rate it and share it with your friends</div>
+      <div class="gateActions">
+        ${action('rateGame','*','Rate Vector Space')}
+        ${action('shareGame','&gt;&gt;','Share with friends')}
+        ${action('copyGameLink','[ ]','Copy link')}
+      </div>
+      <div class="moreShareStatus" role="status" aria-live="polite"></div>
+      <div class="showcaseHead"><span class="gateRule" aria-hidden="true"></span>
+        <button class="gateToggle moreGamesOpen" type="button">More games by BugVictim</button>
+        <span class="gateRule" aria-hidden="true"></span></div>
+      <div class="showcaseGames">${this.GAMES.map(g=>`<a class="showcaseGame" href="https://bug-victim.itch.io/${g.key}" target="_blank" rel="noopener noreferrer" aria-label="Play ${g.title} on itch.io (opens a new tab)">
+        <span class="showcaseFrame"><img src="img/more-games-${g.image}.webp" alt="" loading="lazy"></span>
+        <span class="showcaseTitle">${g.title}</span></a>`).join('')}</div>
+    </section>`);
+    // v3084: the version, small in the bottom right corner (Dave). The copyright sits under the title.
+    document.getElementById('gatePanel')?.insertAdjacentHTML('beforeend','<div id="gateMaker">v1.1</div>');
+    const hint=document.getElementById('gateHint'),enter=document.getElementById('enterFullscreen');
+    if(hint&&enter){enter.insertAdjacentElement('afterend',hint);hint.classList.add('underEnter')}
     const gate=document.getElementById('gatePanel');
     this.bindRow(gate);
 
@@ -103,4 +117,7 @@ const AgentXMore={
   }
 };
 globalThis.AgentXMore=AgentXMore;
+// the title panel's zoom fits its height, so measure again once the strip is in and the lettering and art have settled
+const moreRefit=()=>{try{AgentXUiScale.apply()}catch(_){}};
+addEventListener('load',()=>{moreRefit();setTimeout(moreRefit,600)});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>AgentXMore.init());else AgentXMore.init();
