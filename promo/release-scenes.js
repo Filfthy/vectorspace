@@ -84,7 +84,7 @@ const OPEN=MOON?7.6:0;
 const HUB=MOON?OPEN:3.4,CLICK_ROW=MOON?8.3:5.5,CLICK_ACCEPT=MOON?9.0:7.4,CLICK_LAUNCH=MOON?10.2:11.0;
 if(MOON)shot(0,{seed:7000,setup(){launch('remote_delivery','trade',{setting:'canyon',stage:'forest_corridor',risk:8})},pilot:M.player,warm:3,
   after(dt,t){const a=clamp((t-1.0)/.8,0,1)*clamp((OPEN-.9-t)/.7,0,1);if(a<=0)return;
-    bold('Vector Space',W*.5,viewH*.3,Math.round(W/11),C.g,a);bold('Agent X',W*.5,viewH*.3+W/14,Math.round(W/34),C.w,a*.9)}});
+    bold('Vector Space',W*.5,viewH*.3,Math.round(W/11),C.g,a)}});
 // Where each part of the job starts: [Mars, Moonlight].
 const JT=Object.fromEntries(Object.entries({plains:[17.0,19.5],street:[19.0,24.87],pickup:[22.2,31.25],xenos:[26.6,37.25],pad:[32.6,44.75],debrief:[42.6,55.25]}).map(([k,v])=>[k,v[MOON?1:0]]));
 let hub=null;
@@ -107,7 +107,7 @@ shot(OPEN,{seed:7001,
   },
   after(dt,t){
     if(t<HUB){card();const a=clamp((t-.25)/.6,0,1)*clamp((HUB-.15-t)/.45,0,1);
-      bold('Vector Space',W*.5,viewH*.44,Math.round(W/11),C.g,a);bold('Agent X',W*.5,viewH*.44+W/14,Math.round(W/34),C.w,a*.9);bloomCanvas.style.display='none';hidePointer();return}
+      bold('Vector Space',W*.5,viewH*.44,Math.round(W/11),C.g,a);bloomCanvas.style.display='none';hidePointer();return}
     if(bloomCanvas.style.display==='none')bloomCanvas.style.display='';
     if(!c.isOpen()){hidePointer();return}
     // The pointer: in from the right, to the contract, to Accept, to LAUNCH MISSION.
@@ -240,19 +240,19 @@ D.scenes.push({name:'end',t0:PROMO_SONG.end,seed:9999,
         D.vtext('Detmold University of Music, licensed CC BY 4.0',x,y(.52),sm,C.w,g(.6)*.85);
         D.vtext('zenodo.org/records/4007388',x,y(.57),sm,C.c,g(.6)*.85);
         bold('Play free in your browser',x,y(.68),Math.round(W/40),C.w,g(1.0));
-        bold('no ads, no payments, no download, no nonsense',x,y(.735),Math.round(W/52),C.y,g(1.05)*.9);
-        bold('is.gd/vecspc',x,y(.81),Math.round(W/30),C.c,g(1.1));
-        D.vtext('© 2026 BugVictim',x,y(.92),Math.round(W/70),C.w,g(1.2)*.7);
+        bold('no ads, no payments, no downloads, no nonsense',x,y(.735),Math.round(W/52),C.y,g(1.05)*.9);
+        bold('bug-victim.itch.io/vector-space',x,y(.81),Math.round(W/36),C.c,g(1.1));
+        bold('Please like and share',x,y(.875),Math.round(W/46),C.y,g(1.15)*.9);
+        D.vtext('© 2026 BugVictim',x,y(.94),Math.round(W/70),C.w,g(1.2)*.7);
         const end=clamp((t-(PROMO_SONG.videoEnd-1.1))/1.0,0,1);if(end>0){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=end;ctx.fillStyle='#000';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.restore()}
         return}
-    bold('Vector Space',W*.5,viewH*.25,Math.round(W/11),C.g,f(.05,.5));
-    bold('Agent X',W*.5,viewH*.25+W/14,Math.round(W/34),C.w,f(.3)*.9);
+    bold('Vector Space',W*.5,viewH*.3,Math.round(W/11),C.g,f(.05,.5));
     bold('Out now',W*.5,viewH*.52,Math.round(W/22),C.y,f(1.2));
     bold('Play free in your browser',W*.5,viewH*.62,Math.round(W/40),C.w,f(2.0));
-    bold('no ads, no payments, no download, no nonsense',W*.5,viewH*.685,Math.round(W/52),C.y,f(2.1)*.9);
-    bold('is.gd/vecspc',W*.5,viewH*.78,Math.round(W/30),C.c,f(2.2));   // the short link to bug-victim.itch.io/vector-space
-    D.vtext('bug-victim.itch.io/vector-space',W*.5,viewH*.855,Math.round(W/60),C.w,f(2.5)*.7);
-    D.vtext('© 2026 BugVictim',W*.5,viewH*.93,Math.round(W/70),C.w,f(2.6)*.7);
+    bold('no ads, no payments, no downloads, no nonsense',W*.5,viewH*.685,Math.round(W/52),C.y,f(2.1)*.9);
+    bold('bug-victim.itch.io/vector-space',W*.5,viewH*.78,Math.round(W/36),C.c,f(2.2));   // the full link only: a short link looks dodgy
+    bold('Please like and share',W*.5,viewH*.87,Math.round(W/46),C.y,f(3.0)*.9);
+    D.vtext('© 2026 BugVictim',W*.5,viewH*.95,Math.round(W/70),C.w,f(3.4)*.7);
     if(L&&t>=L-.6){ctx.save();   // the end card fades out into the credits
       ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=clamp((t-(L-.6))/.6,0,1);ctx.fillStyle='#000';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.restore()}
     const out=clamp((t-(V-1.1))/1.0,0,1);if(out>0){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=out;ctx.fillStyle='#000';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.restore()}

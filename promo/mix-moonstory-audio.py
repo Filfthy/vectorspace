@@ -71,8 +71,18 @@ lines += [(at, os.path.join(ROOT, 'voices', f), False) for f, at in GAME_LINES]
 busy_until = 0.0; placed = []
 for at, path, promo in sorted(lines):
     if at < busy_until: continue          # the game queues its lines; a line that would talk over another is left out
-    clip = trim(decode(path))
-    clip = clip * (VOICE_RMS / level(clip))
+    if os.path.basename(path) == 'outnow.mp3':
+        # outnow.mp3 says "Vector Space. Out now." as one sentence, so its "Vector Space" (0.23-1.24 s)
+        # is flatter than the title line, which was written to get the emphasis right. As in the
+        # montage: the title clip where that "Vector Space" was, then only the "Out now" (from 1.6 s).
+        title, on = decode(os.path.join(HERE, 'vectorspace-title.mp3')), decode(path)
+        title, rest = title * (VOICE_RMS / level(trim(title))), on[int(1.6 * SR):] * (VOICE_RMS / level(trim(on)))
+        clip = np.zeros((max(int(.23 * SR) + len(title), int(1.6 * SR) + len(rest)), 2), np.float32)
+        clip[int(.23 * SR):int(.23 * SR) + len(title)] += title; clip[int(1.6 * SR):int(1.6 * SR) + len(rest)] += rest
+        at -= .23   # the other lines are trimmed to their first sound; this one keeps outnow.mp3's own lead-in
+    else:
+        clip = trim(decode(path))
+        clip = clip * (VOICE_RMS / level(clip))
     place(voice, clip, at, VOICE_GAIN); busy_until = at + len(clip) / SR + .2; placed.append((round(at, 2), os.path.basename(path)))
 
 # The data-transfer bleeps, between each logged start and the stop after it.
