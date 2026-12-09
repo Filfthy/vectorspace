@@ -4015,3 +4015,4 @@ v3089: Pre-release fixes. The title screen is always silent: a click there no lo
 v3090: The four game pictures on the title screen show a lined tooltip on hover or keyboard focus, with the game's name, its one-line description and Free on itch.io.
 v3091: The START SIMULATOR button in the welcome mail has an outline that fades slowly between yellow and red, a full cycle every 3 seconds, steady yellow with reduced motion.
 v3092: The simulator's fire voice line was named with a double dot, which itch's server refuses. Renamed to presstheleftmousebuttontofire.mp3 so the line plays on itch.
+v3093: The 86 requested voice lines register as soon as the server confirms the file, instead of waiting for canplaythrough, which Chrome could miss on itch. Fixes the silent missile line in the simulator.

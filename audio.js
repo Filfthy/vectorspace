@@ -1273,7 +1273,12 @@ class AudioManager {
     for(const [key,text] of Object.entries(req)){
       if(this.voiceFiles[key])continue;
       const src=`./voices/${file(text)}`,a=new Audio();a.preload='auto';
-      a.addEventListener('canplaythrough',()=>{if(this.voiceFiles[key])return;a.volume=clamp(.92*AudioMixer.channelVolume('speech'),0,1);this.voiceFiles[key]=src;this.voiceText[key]=text;this.voices[key]=a},{once:true});
+      const register=()=>{if(this.voiceFiles[key])return;a.volume=clamp(.92*AudioMixer.channelVolume('speech'),0,1);this.voiceFiles[key]=src;this.voiceText[key]=text;this.voices[key]=a};
+      // v3093: register as soon as the server says the file is there. Waiting for canplaythrough alone
+      // missed lines on itch, where Chrome can pause idle audio before it has buffered enough to fire it.
+      // canplaythrough stays as the fallback for file:// play, where fetch is not allowed.
+      a.addEventListener('canplaythrough',register,{once:true});
+      try{fetch(src,{method:'HEAD',cache:'no-cache'}).then(r=>{if(r.ok)register()}).catch(()=>{})}catch(_){}
       a.src=src
     }
   }
