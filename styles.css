@@ -1127,8 +1127,6 @@ body:not(.playing) canvas,body.paused canvas,body.cheating canvas{cursor:var(--c
   display:flex;align-items:center;gap:10px;height:42px;min-width:0;margin:0;padding:0 18px;
   border:1px solid var(--c)!important;background:#000!important;color:var(--c);font-size:15px;cursor:var(--cursor-action)
 }
-#fullscreenGate .gateAction.rateGame{border-color:var(--y)!important;color:var(--y)}
-#fullscreenGate .gateAction.rateGame .promptMark{color:var(--y)}
 #fullscreenGate .gateAction:hover,#fullscreenGate .gateAction:focus-visible{border-color:var(--w)!important;color:var(--w)!important;outline:1px solid var(--w);outline-offset:3px}
 #gatePanel .moreShareStatus{min-height:18px;margin-top:8px;color:var(--c);font-size:12px}
 .showcaseHead{display:flex;align-items:center;gap:14px;margin:10px auto 12px;max-width:640px}

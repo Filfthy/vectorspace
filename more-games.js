@@ -30,7 +30,6 @@ const AgentXMore={
     audio.insertAdjacentHTML('afterend',`<section id="gateShowcase" aria-label="Rate, share and more games">
       <div id="gateMoreNote">Enjoying Vector Space? Please rate it and share it with your friends</div>
       <div class="gateActions">
-        ${action('rateGame','*','Rate Vector Space')}
         ${action('shareGame','&gt;&gt;','Share with friends')}
         ${action('copyGameLink','[ ]','Copy link')}
       </div>
@@ -62,7 +61,6 @@ const AgentXMore={
         </div>
         <div id="moreFooter">
           <div class="moreFooterRow">
-            ${link('rateGame','Rate Vector Space')}<span class="gateSep" aria-hidden="true">/</span>
             ${link('shareGame','Share')}<span class="gateSep" aria-hidden="true">/</span>
             ${link('copyGameLink','Copy link')}
             <span class="moreShareStatus" role="status" aria-live="polite"></span>
