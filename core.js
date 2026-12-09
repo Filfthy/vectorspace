@@ -311,7 +311,13 @@ function fullscreenActive(){return !!document.fullscreenElement}
 function gateVisible(){return !fullscreenGate.classList.contains('hidden')}
 function showFullscreenGate(label='Click here for full screen'){
  const returning=/RETURN/i.test(label);
- enterFullscreenLabel.textContent=returning?'Click anywhere to return to full screen':'Click anywhere for full screen';
+ // v3098 (Dave: people may not see where the game is): the first screen says play, not full screen,
+ // with a small line saying it plays full screen, and the rate, share and more games strip waits
+ // until the player has been in the game (the returning screen, which says resume).
+ enterFullscreenLabel.textContent=returning?'Click anywhere to resume':'Click anywhere to play';
+ const fsNote=document.getElementById('gateFsNote');
+ if(fsNote)fsNote.textContent=returning?'Resumes in full screen':'The game plays full screen';
+ fullscreenGate.classList.toggle('returning',returning);
  fullscreenGate.classList.remove('hidden');
  audio?.holdAll?.(true);
  keys.clear();fireHeld=false;

@@ -1211,3 +1211,12 @@ body:not(.playing) canvas,body.paused canvas,body.cheating canvas{cursor:var(--c
 #moreModal .moreShareStatus{color:var(--c);font-size:var(--type-compact)}
 #moreClose{margin-top:0!important;width:auto!important;min-width:120px;border:1px solid var(--c)!important;color:var(--c)!important;background:#000!important}
 .moreShareLink{width:100%;background:#000;color:var(--c);border:1px solid var(--c)}
+
+/* v3098 the first screen leads with play: the strip of rate, share and more games shows only on the
+   returning screen, the prompt pulses gently, and a small line under it says it plays full screen */
+#fullscreenGate:not(.returning) #gateShowcase{display:none}
+#gateFsNote{margin:4px 0 0;color:var(--g);font-size:12px;letter-spacing:.06em}
+@keyframes gatePlayPulse{0%,100%{opacity:1}50%{opacity:.55}}
+#fullscreenGate:not(.returning) #enterFullscreen{animation:gatePlayPulse 2.4s ease-in-out infinite}
+#fullscreenGate #enterFullscreen:hover{animation:none}
+@media (prefers-reduced-motion:reduce){#fullscreenGate #enterFullscreen{animation:none}}
