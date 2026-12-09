@@ -413,8 +413,7 @@ D.scenes.push({name:'close',t0:PROMO_SONG.end,seed:9999,
     const u=t-PROMO_SONG.end,V=PROMO_SONG.videoEnd;
     card();const gm=mode;mode='play';renderer.drawStars();mode=gm;   // plain drifting stars, whatever the game below is doing
     const f=(a,d=.7)=>clamp((u-a)/d,0,1),bold=(s,x,y,size,col,a)=>{for(const[dx,dy]of[[0,0],[1,0],[0,1],[1,1]])D.vtext(s,x+dx,y+dy,size,col,a)};
-    bold('Vector Space',W*.5,viewH*.25,Math.round(W/11),C.g,f(.05,.5));
-    bold('Agent X',W*.5,viewH*.25+W/14,Math.round(W/34),C.w,f(.3)*.9);
+    bold('Vector Space',W*.5,viewH*.3,Math.round(W/11),C.g,f(.05,.5));   // the title alone: Agent X is the character, not a subtitle
     bold('Out now',W*.5,viewH*.52,Math.round(W/22),C.y,f(1.2));
     bold('Play free in your browser',W*.5,viewH*.62,Math.round(W/40),C.w,f(2.0));
     bold('no ads, no payments, no downloads, no nonsense',W*.5,viewH*.685,Math.round(W/52),C.y,f(2.1)*.9);
