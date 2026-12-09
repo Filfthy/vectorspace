@@ -1011,6 +1011,14 @@ enterFullscreenBtn.addEventListener('click',async()=>{
  // fullscreenchange performs the actual start/resume after the new viewport settles.
 });
 
+// v3085 (Dave: everything should be full screen unless it is something else): a click anywhere on
+// the title screen goes full screen, except on a button, link or the Glow slider, which do their own thing.
+fullscreenGate.addEventListener('click',e=>{
+ if(e.defaultPrevented||!gateVisible())return;
+ if(e.target.closest('button,a,input,label,select,textarea,[role="button"]'))return;
+ enterFullscreenBtn.click()
+});
+
 document.addEventListener('fullscreenchange',()=>{
  const fs=fullscreenActive();
 
