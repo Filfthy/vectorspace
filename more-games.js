@@ -43,7 +43,7 @@ const AgentXMore={
         <span class="showcaseTip" aria-hidden="true"><span class="showcaseTipTitle">${g.title}</span><span class="showcaseTipText">${g.description}</span><span class="showcaseTipPlay">Free on itch.io &gt;&gt;</span></span></a>`).join('')}</div>
     </section>`);
     // v3084: the version, small in the bottom right corner (Dave). The copyright sits under the title.
-    document.getElementById('gatePanel')?.insertAdjacentHTML('beforeend','<div id="gateMaker">v1.1</div>');
+    document.getElementById('gatePanel')?.insertAdjacentHTML('beforeend','<div id="gateMaker">v1.2</div>');
     const gate=document.getElementById('gatePanel');
     this.bindRow(gate);
 
