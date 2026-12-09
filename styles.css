@@ -778,6 +778,11 @@ body:not(.playing) canvas,body.paused canvas,body.cheating canvas{cursor:var(--c
 .welcomeSimulatorActions{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
 .mailSimulatorRecommendation{max-width:760px;margin:0 0 2px;color:var(--m);font-size:var(--type-detail-title);font-weight:400;line-height:var(--line-tight)}
 .mailSimulatorAction{min-width:280px;height:44px!important}
+/* The welcome mail's simulator button: its outline fades slowly between yellow and red, one full cycle every 3 s. */
+@property --simEdge{syntax:'<color>';inherits:false;initial-value:#FFFF00}
+@keyframes simEdgePulse{from{--simEdge:var(--y)}to{--simEdge:var(--r)}}
+.mailSimulatorAction:not(:disabled){border-color:var(--simEdge)!important;animation:simEdgePulse 1.5s ease-in-out infinite alternate}
+@media(prefers-reduced-motion:reduce){.mailSimulatorAction:not(:disabled){animation:none}}
 .mailSimulatorSkipNote{max-width:620px;margin:3px 0 0}
 .mailSecondaryAction{min-width:220px!important;margin-top:0;color:var(--c)!important;border-color:var(--c)!important}
 .mailDiscount{display:block;margin-top:4px;color:var(--y);letter-spacing:var(--track-subtle)}
