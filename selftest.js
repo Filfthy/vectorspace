@@ -112,6 +112,13 @@
     inputX=inputY=0;st.secs=Math.round(st.frames/30);st.scans=globalThis.AgentXCustomsRun.lastScans;
     st.outcome=(m?.diversions||[]).find(d=>d.main)?.outcome||'';return st
   };
+  // v3089: since v3061 the Customs Run ends at a Jackal fence ship that the drone must fly up to
+  // (within range, with her on screen). One frame of steering towards her while she waits.
+  const fenceStep=()=>{
+    const D=freeTradersDepot;
+    if(D.active&&D.state==='fenceSeek'){const p=D.fencePos();if(p){const q=camPoint(p),k=Math.max(4,Math.abs(q[2])*.3);inputX=clamp(q[0]/k,-1,1);inputY=clamp(-q[1]/k,-1,1);return}}
+    inputX=inputY=0
+  };
   // v2080 Cargo Spill: steer for the nearest free pod ahead. With none ahead, fight.
   const spillStep=(skill=1)=>{
     const S=globalThis.AgentXCargoSpill;let best=null,bz=1e9;
@@ -366,7 +373,7 @@
         const real=(tid,fac,fly)=>{reset();c.state.xp=Math.max(c.state.xp,c.xpForLevel(8));const m=c.makeTemplateContract(c.missionTemplate(tid),0,{faction:fac});if(!m)return{err:`no ${tid} contract`};
           c.missions.push(m);c.launchMission(m.id);if(c.currentMission!==m){c.missions=c.missions.filter(x=>x!==m);return{err:`${tid} did not launch`}}invulnerable=true;
           const st=c.stats(),b={money:c.state.money,clean:st.customsClean||0,pods:st.spillPods||0};const r=fly();
-          for(let f=0;f<4000&&!c.isOpen();f++)update(1/30);const ok=c.isOpen(),s2=c.stats();try{c.closeMissionDebrief?.('missions')}catch(_){}paused=false;document.body.classList.remove('paused');
+          for(let f=0;f<4000&&!c.isOpen();f++){fenceStep();update(1/30)}inputX=inputY=0;const ok=c.isOpen(),s2=c.stats();try{c.closeMissionDebrief?.('missions')}catch(_){}paused=false;document.body.classList.remove('paused');
           return{m,r,ok,paid:c.state.money-b.money,clean:(s2.customsClean||0)-b.clean,pods:(s2.spillPods||0)-b.pods}};
         const a=real('customs_run','jackals',()=>flyCustoms(1));if(a.err)return a.err;if(!a.ok)return 'a real Customs Run did not reach the debrief';
         if(a.r.outcome==='clean'&&(a.clean!==1||a.paid<a.m.pay*1.1))return `a clean real Customs Run paid ${a.paid} of a ${a.m.pay} fee and counted ${a.clean} clean`;

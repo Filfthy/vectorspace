@@ -718,7 +718,11 @@ class MusicManager {
       deck.addEventListener('error',()=>{
         if(!this.previewing&&this.current===deck&&this.mode)setTimeout(()=>this.startRandom(this.mode,false),250)
       });
+      // v3089 (Dave: the front screen should always be silent): while the title screen is up
+      // the playlist is held, so whatever asks a deck to play there, it stops at once.
+      deck.addEventListener('play',()=>{if(this.held)deck.pause()});
     }
+    this.held=true;
     this.previewDeck=new Audio();
     this.previewDeck.preload='metadata';
     this.previewDeck.loop=false;
@@ -752,8 +756,12 @@ class MusicManager {
     const choices=list.length>1?list.filter(t=>t.id!==previous):list;
     return choices[Math.floor(Math.random()*choices.length)]||list[0]
   }
+  hold(on){
+    this.held=!!on;
+    if(this.held)for(const deck of this.decks){try{deck.pause()}catch(_){ }}
+  }
   ensureStarted(){
-    if(this.previewing)return;
+    if(this.previewing||this.held)return;
     if(!this.mode||AudioMixer.channelVolume('music')<=0)return;
     if(!this.current||!this.current.src)this.startRandom(this.mode,false);
     else if(this.current.paused)this.current.play().catch(()=>{})

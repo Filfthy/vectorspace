@@ -313,9 +313,10 @@ function showFullscreenGate(label='Click here for full screen'){
  const returning=/RETURN/i.test(label);
  enterFullscreenLabel.textContent=returning?'Click anywhere to return to full screen':'Click anywhere for full screen';
  fullscreenGate.classList.remove('hidden');
+ audio?.music?.hold(true);
  keys.clear();fireHeld=false;
 }
-function hideFullscreenGate(){fullscreenGate.classList.add('hidden')}
+function hideFullscreenGate(){fullscreenGate.classList.add('hidden');audio?.music?.hold(false)}
 async function requestRequiredFullscreen(){
  if(fullscreenActive())return true;
  try{
