@@ -39,7 +39,8 @@ const AgentXMore={
         <span class="gateRule" aria-hidden="true"></span></div>
       <div class="showcaseGames">${this.GAMES.map(g=>`<a class="showcaseGame" href="https://bug-victim.itch.io/${g.key}" target="_blank" rel="noopener noreferrer" aria-label="Play ${g.title} on itch.io (opens a new tab)">
         <span class="showcaseFrame"><img src="img/more-games-${g.image}.webp" alt="" loading="lazy"></span>
-        <span class="showcaseTitle">${g.title}</span></a>`).join('')}</div>
+        <span class="showcaseTitle">${g.title}</span>
+        <span class="showcaseTip" aria-hidden="true"><span class="showcaseTipTitle">${g.title}</span><span class="showcaseTipText">${g.description}</span><span class="showcaseTipPlay">Free on itch.io &gt;&gt;</span></span></a>`).join('')}</div>
     </section>`);
     // v3084: the version, small in the bottom right corner (Dave). The copyright sits under the title.
     document.getElementById('gatePanel')?.insertAdjacentHTML('beforeend','<div id="gateMaker">v1.1</div>');
