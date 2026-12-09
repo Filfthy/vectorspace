@@ -10,5 +10,5 @@
 // are in montage-scenes.js.
 (()=>{
   window.PROMO_SONG={title:'Dies irae',montage:true,start:-1,frameOffset:30,first:1.62,voice:{src:'promo/vectorspace-title.mp3',at:.4},mp3:'promo/montage-diesirae.ogg',button:'PLAY THE VECTOR SPACE TRAILER',
-    end:116.8,videoEnd:121.8,length:116.8,sections:[{name:'tutti',t:0},{name:'hush',t:67.93}],words:[]};
+    end:116.8,videoEnd:129.8,length:116.8,sections:[{name:'tutti',t:0},{name:'hush',t:67.93}],words:[]};
 })();

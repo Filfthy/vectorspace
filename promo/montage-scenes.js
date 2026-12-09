@@ -405,18 +405,22 @@ LIST.forEach((s,i)=>{
 // The close: empty space, the stars drifting slowly, "Out now" and where to play, held past the last note.
 D.scenes.push({name:'close',t0:PROMO_SONG.end,seed:9999,
   setup(){resetGame();mode='play';phase='space';viewYaw=viewPitch=viewRoll=0;inputX=inputY=0},
-  pilot(dt){viewYaw+=(dt||1/30)*.012;inputX=inputY=0},
+  // The game is parked while the card holds: left running it finishes the empty job, warps out
+  // (the stars streak) and opens the terminal over the card. Only the view drifts.
+  pilot(dt){viewYaw+=(dt||1/30)*.012;inputX=inputY=0;mode='idle'},
   after(dt,t){
-    bloomCanvas.style.display='none';
+    bloomCanvas.style.display='none';if(campaign.isOpen())campaign.hideHub();
     const u=t-PROMO_SONG.end,V=PROMO_SONG.videoEnd;
     card();const gm=mode;mode='play';renderer.drawStars();mode=gm;   // plain drifting stars, whatever the game below is doing
     const f=(a,d=.7)=>clamp((u-a)/d,0,1),bold=(s,x,y,size,col,a)=>{for(const[dx,dy]of[[0,0],[1,0],[0,1],[1,1]])D.vtext(s,x+dx,y+dy,size,col,a)};
-    bold('Vector Space',W*.5,viewH*.33,Math.round(W/11),C.g,f(.05,.5));
-    bold('Agent X',W*.5,viewH*.33+W/14,Math.round(W/34),C.w,f(.3)*.9);
-    bold('Out now',W*.5,viewH*.58,Math.round(W/22),C.y,f(1.2));
-    bold('Play free in your browser',W*.5,viewH*.69,Math.round(W/40),C.w,f(2.0));
-    bold('bug-victim.itch.io',W*.5,viewH*.76,Math.round(W/40),C.c,f(2.2));
-    D.vtext('© 2026 BugVictim',W*.5,viewH*.92,Math.round(W/70),C.w,f(2.6)*.7);
+    bold('Vector Space',W*.5,viewH*.25,Math.round(W/11),C.g,f(.05,.5));
+    bold('Agent X',W*.5,viewH*.25+W/14,Math.round(W/34),C.w,f(.3)*.9);
+    bold('Out now',W*.5,viewH*.52,Math.round(W/22),C.y,f(1.2));
+    bold('Play free in your browser',W*.5,viewH*.62,Math.round(W/40),C.w,f(2.0));
+    bold('no ads, no payments, no downloads, no nonsense',W*.5,viewH*.685,Math.round(W/52),C.y,f(2.1)*.9);
+    bold('bug-victim.itch.io/vector-space',W*.5,viewH*.78,Math.round(W/36),C.c,f(2.2));   // the full address only: a short link could look dodgy
+    bold('Please like and share',W*.5,viewH*.87,Math.round(W/46),C.y,f(3.0)*.9);
+    D.vtext('© 2026 BugVictim',W*.5,viewH*.95,Math.round(W/70),C.w,f(3.4)*.7);
     const out=clamp((t-(V-1.3))/1.2,0,1);if(out>0){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=out;ctx.fillStyle='#000';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.restore()}
   }});
 }

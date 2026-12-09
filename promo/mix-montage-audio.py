@@ -17,7 +17,7 @@ LEAD = 1.0          # the video starts one second before the song (PROMO_SONG.st
 MOON = len(sys.argv) > 2 and sys.argv[2] == 'moonlight'
 TRACK = 'montage-moonlight.ogg' if MOON else 'montage-diesirae.ogg'
 END = 107.56 if MOON else 116.8          # PROMO_SONG.end, where the end card comes on
-LENGTH = (113.17 if MOON else 121.8) + LEAD   # PROMO_SONG.videoEnd
+LENGTH = (113.17 if MOON else 129.8) + LEAD   # PROMO_SONG.videoEnd
 NAME = 'moonlight' if MOON else 'montage'   # promo/out/<NAME>-audio.wav and <NAME>-audio-sfx.wav
 VOICE_AT = .4       # song time of Sonia's "Vector Space"
 VOICE_GAIN = 1.6
@@ -47,7 +47,14 @@ place(music, decode(os.path.join(HERE, 'vectorspace-title.mp3')), LEAD + VOICE_A
 # "Out now" at the title line's loudness.
 rms = lambda a: float(np.sqrt(np.mean(a[np.abs(a).max(1) > .02] ** 2)))
 title, outnow = decode(os.path.join(HERE, 'vectorspace-title.mp3')), decode(os.path.join(HERE, 'release-voice', 'outnow.mp3'))
-place(music, outnow, LEAD + OUT_NOW_AT, VOICE_GAIN * rms(title) / rms(outnow))
+if MOON:
+    place(music, outnow, LEAD + OUT_NOW_AT, VOICE_GAIN * rms(title) / rms(outnow))
+else:
+    # outnow.mp3 says "Vector Space. Out now." as one sentence, so its "Vector Space" (0.23-1.24 s)
+    # is flatter than the title line at the start. The end uses the title clip itself, where that
+    # "Vector Space" was, then only the "Out now" (from 1.6 s) of outnow.mp3.
+    place(music, title, LEAD + OUT_NOW_AT + .23, VOICE_GAIN)
+    place(music, outnow[int(1.6 * SR):], LEAD + OUT_NOW_AT + 1.6, VOICE_GAIN * rms(title) / rms(outnow))
 
 # The game's effects, one WAV each (exported as base64 text by the capture server).
 sfx = {}

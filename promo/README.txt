@@ -134,8 +134,11 @@ Open it with ?promo=montage:
   It opens with a one-second lead-in before the song: the game's destruction static
   with its crackle and blip, clearing to "Vector Space" as Sonia says it
   (promo/vectorspace-title.mp3), then the first drum stroke cuts into the action. It
-  closes on empty space with "Out now" and bug-victim.itch.io (Sonia: "Out now"), held five
-  seconds past the last note. Stars are drawn two pixels wide in the video (see the release video).
+  closes on empty space with "Out now", the full bug-victim.itch.io/vector-space address and
+  "Please like and share" (Sonia: "Out now"), held thirteen seconds past the last note (videoEnd
+  129.8) with the game parked under it. The out-now cut: montage2's frames up to f03533, the close
+  re-rendered from 106.88 to 129.8 (render-release.mjs), montage-audio.wav padded to 130.8 s,
+  promo/out/vector-space-montage-out-now.mp4 and its 1440p YouTube copy. Stars are drawn two pixels wide in the video (see the release video).
   Rendered now like the release video (Chrome headless, the game on 8798):
     PROMO=montage node promo/render-release.mjs -1 55.05 1 montage2
     PROMO=montage CDP_PORT=9334 node promo/render-release.mjs 55.05 121.8 1 montage2
