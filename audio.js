@@ -1116,7 +1116,7 @@ class AudioManager {
       tutorialWelcome:'./voices/welcomevoxtraining.mp3',
       tutorialMoveAim:'./voices/movemousetoaimandsteer.mp3',
       tutorialAvoidCollisions:'./voices/avoidcollisionssim.mp3',
-      tutorialPrimaryFire:'./voices/presstheleftmousebuttontofire..mp3',
+      tutorialPrimaryFire:'./voices/presstheleftmousebuttontofire.mp3',
       tutorialDestroyFive:'./voices/destroyfiveasteroids.mp3',
       tutorialShootProjectiles:'./voices/shootincomingprojectiles.mp3',
       tutorialAcquireLock:'./voices/holdrightmousebuttontolock.mp3',
